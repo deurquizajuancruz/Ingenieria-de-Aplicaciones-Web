@@ -1,4 +1,4 @@
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../../api/apiFetch';
 import { useEffect, useState } from 'react';
 import type { Job } from './Job';

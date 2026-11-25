@@ -1,0 +1,4 @@
+.code-textarea::placeholder {
+  color: #7d7f81 !important;
+  opacity: 1;
+}

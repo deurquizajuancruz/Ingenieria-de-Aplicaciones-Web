@@ -4,6 +4,7 @@ import Col from 'react-bootstrap/Col';
 import Form from 'react-bootstrap/Form';
 import Row from 'react-bootstrap/Row';
 import type { Site } from './Site';
+import './SiteForm.css';
 import { useNavigate } from 'react-router-dom';
 import { useState, type SubmitEvent } from 'react';
 
@@ -100,6 +101,7 @@ const SiteForm = () => {
               as="textarea"
               rows={10}
               spellCheck={false}
+              className="code-textarea"
               style={{ fontFamily: 'monospace' }}
               placeholder={placeholderExtractor} value={extractor} onChange={(e) => setExtractor(e.target.value)} required
             />
@@ -113,6 +115,7 @@ const SiteForm = () => {
               as="textarea"
               rows={10}
               spellCheck={false}
+              className="code-textarea"
               style={{ fontFamily: 'monospace' }}
               placeholder={placeholderResolver} value={resolver} onChange={(e) => setResolver(e.target.value)}
             />
