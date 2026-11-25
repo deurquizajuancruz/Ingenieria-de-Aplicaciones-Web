@@ -1,20 +1,71 @@
 .sidebar {
-    width: 230px;
+    width: 240px;
+    background-color: var(--app-dark);
+    padding: 1.25rem 0.75rem;
+    gap: 0.25rem;
+}
+
+.sidebar-section {
+    padding: 0 0.85rem;
+    margin-bottom: 0.5rem;
+    color: #64748b;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
 }
 
 .sidebar-link {
-    padding: 0.75rem 1.5rem;
-    color: var(--bs-body-color);
-    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.6rem;
+    color: var(--app-dark-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
     text-decoration: none;
-    border-left: 4px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link i {
+    font-size: 1.1rem;
 }
 
 .sidebar-link:hover {
-    background-color: var(--bs-tertiary-bg);
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #fff;
 }
 
 .sidebar-link.active {
-    border-left-color: var(--bs-emphasis-color);
-    font-weight: 600;
+    background-color: var(--app-accent);
+    color: #fff;
+    box-shadow: 0 6px 16px -6px rgba(var(--app-accent-rgb), 0.8);
+}
+
+.app-main {
+    min-width: 0;
+    padding: 2rem;
+}
+
+/* En pantallas chicas el sidebar queda solo con íconos */
+@media (max-width: 767.98px) {
+    .sidebar {
+        width: 68px;
+        padding: 1rem 0.5rem;
+    }
+
+    .sidebar-section,
+    .sidebar-label {
+        display: none;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+        padding: 0.75rem 0;
+    }
+
+    .app-main {
+        padding: 1.25rem;
+    }
 }

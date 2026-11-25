@@ -2,7 +2,6 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../../api/apiFetch';
 import { useEffect, useState } from 'react';
 import type { Job } from './Job';
-import Badge from 'react-bootstrap/esm/Badge';
 import Table from 'react-bootstrap/esm/Table';
 
 const convertDate = (date: string) => {
@@ -35,12 +34,16 @@ const Jobs = () => {
 
     return (
         <div>
-            <div className='d-flex justify-content-between align-items-center mb-3'>
-                <h1 className="mb-0">Ejecuciones de los Jobs</h1>
+            <div className='page-header'>
+                <div>
+                    <h1 className="page-title">Ejecuciones de los Jobs</h1>
+                    <p className="page-subtitle">Historial de ejecuciones de tus sitios.</p>
+                </div>
             </div>
 
-            <Table hover responsive className="align-middle">
-                <thead className="table-light">
+            <div className="surface app-table-wrapper">
+            <Table hover responsive className="app-table align-middle">
+                <thead>
                     <tr>
                         <th scope="col"> Sitio </th>
                         <th scope="col"> Fecha </th>
@@ -54,25 +57,28 @@ const Jobs = () => {
 
                     {jobs.length === 0 && (
                         <tr>
-                            <td colSpan={7} className="text-center text-muted">No se encontraron jobs.</td>
+                            <td colSpan={6} className="empty-state">
+                                <i className="bi bi-list-task"></i>
+                                No se encontraron jobs.
+                            </td>
                         </tr>
                     )}
 
                     {jobs.map((job) => {
                         return (
                             <tr key={job._id}>
-                                <th scope="row">{job.siteId.name}</th>
-                                <td>
+                                <th scope="row" className="fw-semibold">{job.siteId.name}</th>
+                                <td className="text-secondary">
                                     {convertDate(job.createdAt)}
                                 </td>
                                 <td>{job.numberPages}</td>
                                 <td>{job.amountDocuments}</td>
                                 <td>
-                                    <Badge bg={job.state === 'in progress' ? 'primary' :
-                                        job.state === 'completed' ? 'success' : 'danger'}>
+                                    <span className={`status ${job.state === 'in progress' ? 'status-progress' :
+                                        job.state === 'completed' ? 'status-success' : 'status-danger'}`}>
                                         {job.state === 'in progress' ? 'En progreso' :
                                             job.state === 'completed' ? 'Completado' : 'Fallido'}
-                                    </Badge>
+                                    </span>
                                 </td>
                                 <td>
                                     {Math.floor(Math.random() * 50)}m
@@ -83,6 +89,7 @@ const Jobs = () => {
                     )}
                 </tbody>
             </Table>
+            </div>
 
 
         </div>

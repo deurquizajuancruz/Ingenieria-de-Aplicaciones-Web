@@ -6,39 +6,50 @@ import Col from 'react-bootstrap/Col';
 
 const HomePage = () => {
     return (
-        <Container className="d-flex align-items-center" style={{ minHeight: '80vh' }}>
-            <Row className="g-3 justify-content-center w-100">
-                <Col xs={12} sm={6} lg={3}>
-                    <CardComponent
-                        title="Registrar un sitio"
-                        text="Registrá un sitio para que se ejecuten jobs con una frecuencia determinada"
-                        icon={<i className="bi bi-plus-circle" style={{ fontSize: '6rem' }}></i>}
-                        redirectPath="/form" />
-                </Col>
-                <Col xs={12} sm={6} lg={3}>
-                    <CardComponent
-                        title="Mis Sitios"
-                        text="Consultá los sitios que registraste para ejecutar jobs"
-                        icon={<i className="bi bi-globe" style={{ fontSize: '6rem' }}></i>}
-                        redirectPath="/sites" />
-                </Col>
-                <Col xs={12} sm={6} lg={3}>
-                    <CardComponent
-                        title="Mis Jobs"
-                        text="Consultá tus jobs y sus documentos"
-                        icon={<i className="bi bi-list-task" style={{ fontSize: '6rem' }}></i>}
-                        redirectPath="/jobs" />
-                </Col>
-                <Col xs={12} sm={6} lg={3}>
-                    <CardComponent
-                        title="Búsqueda"
-                        text="Buscá información recopilada por tus Jobs"
-                        icon={<i className="bi bi-search" style={{ fontSize: '6rem' }}></i>}
-                        redirectPath="" />
-                </Col>
-            </Row>
-        </Container>
+        <div className="home-page flex-grow-1 d-flex align-items-center">
+            <Container className="py-5">
+                <div className="text-center mb-5 mx-auto" style={{ maxWidth: 640 }}>
+                    <span className="home-eyebrow">Search Service</span>
+                    <h1 className="home-title mb-3">
+                        Recolectá y buscá información <span>de la web</span>
+                    </h1>
+                    <p className="text-secondary fs-5 mb-0">
+                        Registrá sitios, programá jobs de extracción y consultá los documentos obtenidos.
+                    </p>
+                </div>
 
+                <Row className="g-4 justify-content-center">
+                    <Col xs={12} sm={6} lg={3}>
+                        <CardComponent
+                            title="Registrar un sitio"
+                            text="Registrá un sitio para que se ejecuten jobs con una frecuencia determinada"
+                            icon={<i className="bi bi-plus-circle"></i>}
+                            redirectPath="/form" />
+                    </Col>
+                    <Col xs={12} sm={6} lg={3}>
+                        <CardComponent
+                            title="Mis Sitios"
+                            text="Consultá los sitios que registraste para ejecutar jobs"
+                            icon={<i className="bi bi-globe2"></i>}
+                            redirectPath="/sites" />
+                    </Col>
+                    <Col xs={12} sm={6} lg={3}>
+                        <CardComponent
+                            title="Mis Jobs"
+                            text="Consultá tus jobs y sus documentos"
+                            icon={<i className="bi bi-list-task"></i>}
+                            redirectPath="/jobs" />
+                    </Col>
+                    <Col xs={12} sm={6} lg={3}>
+                        <CardComponent
+                            title="Búsqueda"
+                            text="Buscá información recopilada por tus Jobs"
+                            icon={<i className="bi bi-search"></i>}
+                            redirectPath="/search" />
+                    </Col>
+                </Row>
+            </Container>
+        </div>
     )
 }
 

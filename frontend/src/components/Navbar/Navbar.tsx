@@ -10,13 +10,14 @@ interface NavbarProps {
 
 const NavbarComponent = ({ logged }: NavbarProps) => {
     return (
-        <Navbar expand="lg" className="bg-body-secondary">
+        <Navbar expand="lg" className="app-navbar" data-bs-theme="dark">
             <Container fluid>
                 <Navbar.Brand as={Link} to="/">
-                    <i className="bi bi-house-door-fill fs-3 me-2"></i>Search Service
+                    <span className="brand-mark"><i className="bi bi-search"></i></span>
+                    Search Service
                 </Navbar.Brand>
                 {logged &&
-                    <NavDropdown title={<i className="bi bi-person-fill fs-3"></i>} align="end" id='navbar-dropdown'>
+                    <NavDropdown title={<span className="avatar"><i className="bi bi-person-fill"></i></span>} align="end" id='navbar-dropdown'>
                         <NavDropdown.Item href=""> Perfil </NavDropdown.Item>
                         <NavDropdown.Item href=""> Cerrar sesión </NavDropdown.Item>
                     </NavDropdown>

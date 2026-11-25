@@ -2,3 +2,34 @@
   color: #7d7f81 !important;
   opacity: 1;
 }
+
+.code-textarea,
+.code-textarea:focus {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  background-color: var(--app-dark);
+  color: #e2e8f0;
+  border-color: var(--app-dark-2);
+  caret-color: #a5b4fc;
+  resize: vertical;
+}
+
+.code-textarea:focus {
+  border-color: var(--app-accent);
+}
+
+.form-section-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-muted);
+  margin-bottom: 1rem;
+}
+
+.form-footer {
+  border-top: 1px solid var(--app-border);
+  padding-top: 1.25rem;
+  margin-top: 0.5rem;
+}

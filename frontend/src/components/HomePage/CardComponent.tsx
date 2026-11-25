@@ -1,5 +1,5 @@
-import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
+import { Link } from 'react-router-dom';
 import type { ReactElement } from 'react';
 
 interface CardProps {
@@ -9,18 +9,19 @@ interface CardProps {
     redirectPath: string;
 }
 
+// Toda la card es clickeable gracias a "stretched-link" en el Link.
 const CardComponent = ({ title, text, icon, redirectPath }: CardProps) => {
     return (
-        <Card className="h-100">
-            <Card.Body className="d-flex flex-column">
-                <div className="text-center mb-3">{icon}</div>
-                <Card.Title>{title}</Card.Title>
-                <Card.Text>
+        <Card className="feature-card h-100">
+            <Card.Body className="d-flex flex-column p-4">
+                <div className="feature-icon mb-3">{icon}</div>
+                <Card.Title as="h5" className="fw-semibold">{title}</Card.Title>
+                <Card.Text className="text-secondary flex-grow-1">
                     {text}
                 </Card.Text>
-                <div className="mt-auto text-center">
-                    <Button className='w-100' variant='primary' href={redirectPath}> Ir </Button>
-                </div>
+                <Link to={redirectPath} className="feature-link stretched-link">
+                    Ir <i className="bi bi-arrow-right ms-1"></i>
+                </Link>
             </Card.Body>
         </Card>
     );

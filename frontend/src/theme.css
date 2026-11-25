@@ -1,0 +1,368 @@
+/*
+ * Tema global de la app.
+ * Se importa en main.tsx DESPUÉS de bootstrap.min.css para poder
+ * sobrescribir sus variables. Para cambiar la paleta, tocá los --app-*.
+ */
+
+:root {
+  /* Paleta propia */
+  --app-accent: #6366f1;
+  --app-accent-hover: #4f46e5;
+  --app-accent-active: #4338ca;
+  --app-accent-soft: #eef2ff;
+  --app-accent-rgb: 99, 102, 241;
+
+  --app-dark: #0f172a;
+  --app-dark-2: #1e293b;
+  --app-dark-muted: #94a3b8;
+
+  --app-bg: #f5f7fb;
+  --app-surface: #ffffff;
+  --app-border: #e2e8f0;
+  --app-muted: #64748b;
+  --app-text: #1e293b;
+
+  --app-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --app-shadow-md: 0 10px 30px -12px rgba(15, 23, 42, 0.18);
+
+  /* Variables de Bootstrap */
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-font-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --bs-body-color: var(--app-text);
+  --bs-secondary-color: var(--app-muted);
+  --bs-border-color: var(--app-border);
+  --bs-border-radius: 0.625rem;
+  --bs-border-radius-lg: 1rem;
+
+  --bs-primary: var(--app-accent);
+  --bs-primary-rgb: var(--app-accent-rgb);
+  --bs-link-color: var(--app-accent-hover);
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: var(--app-accent-active);
+  --bs-link-hover-color-rgb: 67, 56, 202;
+  --bs-focus-ring-color: rgba(var(--app-accent-rgb), 0.25);
+}
+
+/* --bs-body-bg se deja blanco (lo usan cards, inputs y tablas),
+   y el fondo gris claro se aplica solo al body. */
+body {
+  background-color: var(--app-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Botones ---------- */
+/* Cambiar --bs-primary NO alcanza: cada variante de botón tiene sus propias variables. */
+.btn {
+  font-weight: 500;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-hover-bg: var(--app-accent-hover);
+  --bs-btn-hover-border-color: var(--app-accent-hover);
+  --bs-btn-active-bg: var(--app-accent-active);
+  --bs-btn-active-border-color: var(--app-accent-active);
+  --bs-btn-disabled-bg: var(--app-accent);
+  --bs-btn-disabled-border-color: var(--app-accent);
+  --bs-btn-focus-shadow-rgb: var(--app-accent-rgb);
+  box-shadow: 0 1px 2px rgba(var(--app-accent-rgb), 0.3);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-accent-hover);
+  --bs-btn-border-color: #c7d2fe;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--app-accent);
+  --bs-btn-hover-border-color: var(--app-accent);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--app-accent-hover);
+  --bs-btn-active-border-color: var(--app-accent-hover);
+  --bs-btn-focus-shadow-rgb: var(--app-accent-rgb);
+}
+
+.btn-light {
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--app-border);
+  --bs-btn-color: var(--app-text);
+  --bs-btn-hover-bg: #f8fafc;
+  --bs-btn-hover-border-color: #cbd5e1;
+}
+
+/* ---------- Formularios ---------- */
+.form-label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--app-text);
+}
+
+.form-control,
+.form-select {
+  border-color: var(--app-border);
+  padding: 0.6rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 0.25rem rgba(var(--app-accent-rgb), 0.15);
+}
+
+/* ---------- Navbar ---------- */
+.app-navbar {
+  background-color: var(--app-dark);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.app-navbar .navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #818cf8, #6366f1 55%, #8b5cf6);
+  color: #fff;
+  font-size: 1rem;
+  box-shadow: 0 4px 14px -4px rgba(var(--app-accent-rgb), 0.7);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--app-dark-2);
+  color: #c7d2fe;
+  font-size: 1.1rem;
+}
+
+/* ---------- Superficies (cards, tablas) ---------- */
+.surface {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: var(--app-shadow-sm);
+}
+
+/* ---------- Encabezado de página ---------- */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.page-subtitle {
+  color: var(--app-muted);
+  margin-bottom: 0;
+}
+
+/* ---------- Tablas ---------- */
+.app-table-wrapper {
+  overflow: hidden;
+}
+
+.app-table {
+  --bs-table-hover-bg: rgba(var(--app-accent-rgb), 0.04);
+  margin-bottom: 0;
+}
+
+.app-table thead th {
+  background-color: #f8fafc;
+  color: var(--app-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.85rem 1rem;
+  white-space: nowrap;
+}
+
+.app-table tbody td,
+.app-table tbody th {
+  padding: 0.9rem 1rem;
+  border-color: #f1f5f9;
+}
+
+.app-table tbody tr:last-child td,
+.app-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.app-table .url-cell {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  text-decoration: none;
+}
+
+.app-table .url-cell:hover {
+  text-decoration: underline;
+}
+
+.empty-state {
+  padding: 3rem 1rem !important;
+  text-align: center;
+  color: var(--app-muted);
+}
+
+.empty-state i {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  color: #cbd5e1;
+}
+
+/* ---------- Badges de estado (versión suave) ---------- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.status-success {
+  background-color: #ecfdf5;
+  color: #047857;
+}
+
+.status-danger {
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+.status-progress {
+  background-color: var(--app-accent-soft);
+  color: var(--app-accent-active);
+}
+
+/* ---------- Home ---------- */
+.home-page {
+  background:
+    radial-gradient(1000px 400px at 50% -10%, rgba(var(--app-accent-rgb), 0.12), transparent 70%),
+    var(--app-bg);
+}
+
+.home-eyebrow {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background-color: var(--app-accent-soft);
+  color: var(--app-accent-active);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.home-title {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.home-title span {
+  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.feature-card {
+  border: 1px solid var(--app-border);
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: var(--app-shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--app-shadow-md);
+  border-color: #c7d2fe;
+}
+
+.feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--app-accent-soft);
+  color: var(--app-accent);
+  font-size: 1.5rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.feature-card:hover .feature-icon {
+  background-color: var(--app-accent);
+  color: #fff;
+}
+
+.feature-link {
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.feature-link i {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.feature-card:hover .feature-link i {
+  transform: translateX(4px);
+}
+
+/* ---------- Pantalla de éxito ---------- */
+.success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background-color: #ecfdf5;
+  color: #10b981;
+  font-size: 2.6rem;
+  margin-bottom: 1.25rem;
+}

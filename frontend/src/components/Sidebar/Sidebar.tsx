@@ -2,27 +2,30 @@ import { NavLink, Outlet } from 'react-router-dom';
 import './Sidebar.css';
 
 const links = [
-    { to: '/form', label: 'Registrar sitio' },
-    { to: '/sites', label: 'Mis sitios' },
-    { to: '/jobs', label: 'Jobs' },
-    { to: '/search', label: 'Búsqueda' },
+    { to: '/form', label: 'Registrar sitio', icon: 'bi-plus-circle' },
+    { to: '/sites', label: 'Mis sitios', icon: 'bi-globe2' },
+    { to: '/jobs', label: 'Jobs', icon: 'bi-list-task' },
+    { to: '/search', label: 'Búsqueda', icon: 'bi-search' },
 ];
 
 const Sidebar = () => {
     return (
         <div className="d-flex flex-grow-1">
-            <aside className="sidebar d-flex flex-column flex-shrink-0 bg-body-secondary py-3">
-                {links.map(({ to, label }) => (
+            <aside className="sidebar d-flex flex-column flex-shrink-0">
+                <span className="sidebar-section">Menú</span>
+                {links.map(({ to, label, icon }) => (
                     <NavLink
                         key={to}
                         to={to}
+                        title={label}
                         className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}
                     >
-                        {label}
+                        <i className={`bi ${icon}`}></i>
+                        <span className="sidebar-label">{label}</span>
                     </NavLink>
                 ))}
             </aside>
-            <main className="flex-grow-1 p-4">
+            <main className="app-main flex-grow-1">
                 <Outlet />
             </main>
         </div>
