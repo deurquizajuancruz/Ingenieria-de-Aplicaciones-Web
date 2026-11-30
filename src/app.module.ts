@@ -1,3 +1,4 @@
+import { AuthModule } from './auth/auth.module.js';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -32,6 +33,7 @@ import { PageDocumentService } from './services/pageDocument.service.js';
       { name: PageDocument.name, schema: PageDocumentSchema },
       { name: Job.name, schema: JobSchema },
     ]),
+    AuthModule
   ],
   controllers: [
     UserController,

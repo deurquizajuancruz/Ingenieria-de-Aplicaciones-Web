@@ -1,3 +1,4 @@
+import { useAuth0 } from '@auth0/auth0-react';
 import Container from 'react-bootstrap/Container';
 import Navbar from 'react-bootstrap/Navbar';
 import NavDropdown from 'react-bootstrap/NavDropdown';
@@ -9,6 +10,8 @@ interface NavbarProps {
 
 
 const NavbarComponent = ({ logged }: NavbarProps) => {
+    const { logout, user } = useAuth0();
+
     return (
         <Navbar expand="lg" className="app-navbar" data-bs-theme="dark">
             <Container fluid>
@@ -17,9 +20,18 @@ const NavbarComponent = ({ logged }: NavbarProps) => {
                     Search Service
                 </Navbar.Brand>
                 {logged &&
-                    <NavDropdown title={<span className="avatar"><i className="bi bi-person-fill"></i></span>} align="end" id='navbar-dropdown'>
+                    <NavDropdown title={
+                        <span className="d-inline-flex align-items-center gap-2">
+                            {user?.given_name}
+                            <span className="avatar">
+                                {user?.picture
+                                    ? <img src={user.picture} alt="Foto de perfil" referrerPolicy="no-referrer" />
+                                    : <i className="bi bi-person-fill"></i>}
+                            </span>
+                        </span>
+                    } align="end" id='navbar-dropdown'>
                         <NavDropdown.Item href=""> Perfil </NavDropdown.Item>
-                        <NavDropdown.Item href=""> Cerrar sesión </NavDropdown.Item>
+                        <NavDropdown.Item as="button" onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}> Cerrar sesión </NavDropdown.Item>
                     </NavDropdown>
                 }
             </Container>

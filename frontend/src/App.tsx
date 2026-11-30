@@ -8,18 +8,18 @@ import Sidebar from "./components/Sidebar/Sidebar.tsx";
 import SiteForm from "./components/SiteForm/SiteForm.tsx";
 import Sites from "./components/SiteForm/Sites.tsx";
 import Success from "./components/SiteForm/Success.tsx";
-import { useState } from "react";
+import { useAuth0 } from "@auth0/auth0-react";
 
 const App = () => {
-  const [logged, setLogged] = useState(true);
+  const { isLoading, isAuthenticated } = useAuth0();
 
   return (
     <div className="d-flex flex-column min-vh-100">
-      <NavbarComponent logged={logged} />
+      <NavbarComponent logged={isAuthenticated} />
       <Routes>
-        <Route path="/login" element={<LoginForm logged={logged} />} />
+        <Route path="/login" element={<LoginForm logged={isAuthenticated} />} />
 
-        <Route element={<ProtectedRoute logged={logged} />}>
+        <Route element={<ProtectedRoute logged={isAuthenticated} isLoading={isLoading} />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/success" element={<Success />} />
           <Route element={<Sidebar />}>

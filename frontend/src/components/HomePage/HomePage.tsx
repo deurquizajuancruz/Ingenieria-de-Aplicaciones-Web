@@ -2,16 +2,19 @@ import CardComponent from "./CardComponent";
 import Container from 'react-bootstrap/Container';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
+import { useAuth0 } from "@auth0/auth0-react";
 
 
 const HomePage = () => {
+    const { user } = useAuth0();
+
     return (
         <div className="home-page flex-grow-1 d-flex align-items-center">
             <Container className="py-5">
                 <div className="text-center mb-5 mx-auto" style={{ maxWidth: 640 }}>
                     <span className="home-eyebrow">Search Service</span>
                     <h1 className="home-title mb-3">
-                        Recolectá y buscá información <span>de la web</span>
+                        {user?.given_name}, recolectá y buscá información <span>de la web</span>
                     </h1>
                     <p className="text-secondary fs-5 mb-0">
                         Registrá sitios, programá jobs de extracción y consultá los documentos obtenidos.

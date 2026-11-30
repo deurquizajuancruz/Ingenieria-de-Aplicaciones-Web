@@ -1,11 +1,4 @@
-/*
- * Tema global de la app.
- * Se importa en main.tsx DESPUÉS de bootstrap.min.css para poder
- * sobrescribir sus variables. Para cambiar la paleta, tocá los --app-*.
- */
-
 :root {
-  /* Paleta propia */
   --app-accent: #6366f1;
   --app-accent-hover: #4f46e5;
   --app-accent-active: #4338ca;
@@ -25,7 +18,6 @@
   --app-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --app-shadow-md: 0 10px 30px -12px rgba(15, 23, 42, 0.18);
 
-  /* Variables de Bootstrap */
   --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --bs-font-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
   --bs-body-color: var(--app-text);
@@ -43,8 +35,6 @@
   --bs-focus-ring-color: rgba(var(--app-accent-rgb), 0.25);
 }
 
-/* --bs-body-bg se deja blanco (lo usan cards, inputs y tablas),
-   y el fondo gris claro se aplica solo al body. */
 body {
   background-color: var(--app-bg);
   -webkit-font-smoothing: antialiased;
@@ -54,8 +44,6 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
 }
 
-/* ---------- Botones ---------- */
-/* Cambiar --bs-primary NO alcanza: cada variante de botón tiene sus propias variables. */
 .btn {
   font-weight: 500;
 }
@@ -93,7 +81,6 @@ h1, h2, h3, h4, h5, h6 {
   --bs-btn-hover-border-color: #cbd5e1;
 }
 
-/* ---------- Formularios ---------- */
 .form-label {
   font-weight: 500;
   font-size: 0.9rem;
@@ -112,7 +99,6 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 0 0 0.25rem rgba(var(--app-accent-rgb), 0.15);
 }
 
-/* ---------- Navbar ---------- */
 .app-navbar {
   background-color: var(--app-dark);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -148,12 +134,17 @@ h1, h2, h3, h4, h5, h6 {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background-color: var(--app-dark-2);
   color: #c7d2fe;
   font-size: 1.1rem;
+  overflow: hidden;
 }
 
-/* ---------- Superficies (cards, tablas) ---------- */
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .surface {
   background-color: var(--app-surface);
   border: 1px solid var(--app-border);
@@ -161,7 +152,6 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: var(--app-shadow-sm);
 }
 
-/* ---------- Encabezado de página ---------- */
 .page-header {
   display: flex;
   justify-content: space-between;
@@ -182,7 +172,6 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: 0;
 }
 
-/* ---------- Tablas ---------- */
 .app-table-wrapper {
   overflow: hidden;
 }
@@ -241,7 +230,6 @@ h1, h2, h3, h4, h5, h6 {
   color: #cbd5e1;
 }
 
-/* ---------- Badges de estado (versión suave) ---------- */
 .status {
   display: inline-flex;
   align-items: center;
@@ -276,7 +264,6 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--app-accent-active);
 }
 
-/* ---------- Home ---------- */
 .home-page {
   background:
     radial-gradient(1000px 400px at 50% -10%, rgba(var(--app-accent-rgb), 0.12), transparent 70%),
@@ -353,7 +340,6 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateX(4px);
 }
 
-/* ---------- Pantalla de éxito ---------- */
 .success-icon {
   display: inline-flex;
   align-items: center;
