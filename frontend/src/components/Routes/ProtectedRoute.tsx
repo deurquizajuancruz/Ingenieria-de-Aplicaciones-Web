@@ -1,10 +1,10 @@
 import { Navigate, Outlet } from "react-router-dom";
-import Spinner from "react-bootstrap/Spinner";
+import SpinnerComponent from "../Spinner/Spinner";
 
 const ProtectedRoute = ({ logged, isLoading }: { logged: boolean, isLoading: boolean }) => {
 
     if (isLoading) {
-        return <Spinner animation="border" />
+        return <SpinnerComponent />
     }
 
     if (!logged) {

@@ -13,8 +13,11 @@ const HomePage = () => {
             <Container className="py-5">
                 <div className="text-center mb-5 mx-auto" style={{ maxWidth: 640 }}>
                     <span className="home-eyebrow">Search Service</span>
+                    <h2 className="text-secondary mb-3">
+                        Bienvenido, {user?.given_name}
+                    </h2>
                     <h1 className="home-title mb-3">
-                        {user?.given_name}, recolectá y buscá información <span>de la web</span>
+                        Recolectá y buscá información <span>de la web</span>
                     </h1>
                     <p className="text-secondary fs-5 mb-0">
                         Registrá sitios, programá jobs de extracción y consultá los documentos obtenidos.
