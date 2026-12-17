@@ -1,33 +1,18 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { User, UserDocument } from '../schemas/user.schema.js';
-import mongoose, { Model } from 'mongoose';
-import { CreateUserDto } from '../dtos/user/create-user.dto.js';
+import { Model } from 'mongoose';
 
 @Injectable()
 export class UserService {
-  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) { }
+  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
 
-  async createUser(sub: string) {
-    if (await this.existsUserSub(sub)) {
-      throw new ConflictException('User already exists');
-    }
-    return await this.userModel.create({ sub: sub });
-  }
-
-  async existsUser(userId: mongoose.Types.ObjectId) {
-    return (await this.userModel.exists({ _id: userId })) !== null;
-  }
-
-  async existsUserSub(sub: string) {
-    return (await this.userModel.exists({ sub: sub })) !== null;
-  }
-
+  // Devuelve el usuario del sub de Auth0; si es su primer acceso, lo crea.
   async findOrCreateBySub(sub: string) {
     return this.userModel.findOneAndUpdate(
       { sub },
       { $setOnInsert: { sub } },
-      { upsert: true, new: true }
-    )
+      { upsert: true, new: true },
+    );
   }
 }

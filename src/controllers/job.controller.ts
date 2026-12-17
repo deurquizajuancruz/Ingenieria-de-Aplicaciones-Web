@@ -1,11 +1,9 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import mongoose from 'mongoose';
 import { JobService } from '../services/job.service.js';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
-  ApiBody,
-  ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -73,37 +71,15 @@ export class JobController {
   })
   @ApiOkResponse({ description: 'El job solicitado.' })
   @ApiBadRequestResponse({ description: 'El id no es un ObjectId válido.' })
-  @ApiNotFoundResponse({ description: 'No existe un job con ese id.' })
+  @ApiNotFoundResponse({
+    description: 'El job no existe o no pertenece al usuario.',
+  })
+  @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
   async getJob(
     @Param('jobId', TransformObjectId) jobId: mongoose.Types.ObjectId,
     @CurrentUser() user: AuthUser
   ) {
     const { _id: userId } = await this.userService.findOrCreateBySub(user.id);
     return await this.jobService.getJob(jobId, userId);
-  }
-
-  // eliminar
-  @Post()
-  @ApiBody({
-    schema: {
-      type: 'object',
-      required: ['siteId'],
-      properties: {
-        siteId: { type: 'string', example: '507f1f77bcf86cd799439011' },
-      },
-    },
-  })
-  @ApiOperation({
-    summary: '[Temporal] Crear un job con datos hardcodeados',
-    description:
-      'Endpoint de demo: inserta un job en progreso sobre el sitio indicado, con contadores fijos. No forma parte de la aplicación final.',
-  })
-  @ApiCreatedResponse({ description: 'Job creado correctamente.' })
-  @ApiBadRequestResponse({ description: 'El siteId no es un ObjectId válido.' })
-  @ApiNotFoundResponse({ description: 'No existe un sitio con ese id.' })
-  async createJob(
-    @Body('siteId', TransformObjectId) siteId: mongoose.Types.ObjectId,
-  ) {
-    return await this.jobService.createJob(siteId);
   }
 }

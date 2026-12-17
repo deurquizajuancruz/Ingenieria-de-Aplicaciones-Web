@@ -1,34 +1,28 @@
-import { Body, Controller, Post } from '@nestjs/common';
-import { UserService } from '../services/user.service.js';
-import { User } from '../schemas/user.schema.js';
-import { CreateUserDto } from '../dtos/user/create-user.dto.js';
+import { Controller, Get } from '@nestjs/common';
 import {
-  ApiBadRequestResponse,
-  ApiConflictResponse,
-  ApiCreatedResponse,
+  ApiBearerAuth,
+  ApiOkResponse,
   ApiOperation,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { UserService } from '../services/user.service.js';
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import type { AuthUser } from '../auth/jwt.strategy.js';
 
+@ApiBearerAuth()
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @Post()
+  @Get('me')
   @ApiOperation({
-    summary: 'Crear un usuario',
-    description: 'Registra un nuevo usuario y devuelve el documento creado.',
+    summary: 'Obtener el usuario autenticado',
+    description:
+      'Devuelve el usuario del token. Si es su primer acceso, lo registra.',
   })
-  @ApiCreatedResponse({
-    description: 'Usuario creado correctamente.',
-    type: User,
-  })
-  @ApiBadRequestResponse({
-    description: 'El body es inválido.',
-  })
-  @ApiConflictResponse({
-    description: 'Ya existe ese usuario.',
-  })
-  async createUser(@Body() body: CreateUserDto,): Promise<User> {
-    return await this.userService.createUser(body.sub);
+  @ApiOkResponse({ description: 'El usuario autenticado.' })
+  @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
+  async getMe(@CurrentUser() user: AuthUser) {
+    return await this.userService.findOrCreateBySub(user.id);
   }
 }

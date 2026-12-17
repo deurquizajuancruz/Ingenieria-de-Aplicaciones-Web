@@ -9,9 +9,29 @@ import SiteForm from "./components/SiteForm/SiteForm.tsx";
 import Sites from "./components/SiteForm/Sites.tsx";
 import Success from "./components/SiteForm/Success.tsx";
 import { useAuth0 } from "@auth0/auth0-react";
+import { useEffect } from "react";
+import { apiFetch } from "./api/apiFetch.ts";
 
 const App = () => {
-  const { isLoading, isAuthenticated } = useAuth0();
+  const { isLoading, isAuthenticated, getAccessTokenSilently } = useAuth0();
+
+  // Registra al usuario en el backend apenas inicia sesión (si ya existe, no hace nada).
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const registerUser = async () => {
+      try {
+        const token = await getAccessTokenSilently();
+        if (!token) return;
+        await apiFetch('/users/me', token);
+      } catch (error) {
+        // No bloquea la app: cualquier otro endpoint también crea el usuario.
+        console.error('No se pudo registrar el usuario', error);
+      }
+    };
+
+    registerUser();
+  }, [isAuthenticated, getAccessTokenSilently]);
 
   return (
     <div className="d-flex flex-column min-vh-100">

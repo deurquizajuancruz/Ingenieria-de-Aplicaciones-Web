@@ -72,13 +72,16 @@ export class SiteController {
     description: 'SiteId del sitio.',
     example: '507f1f77bcf86cd799439011',
   })
-  @ApiNotFoundResponse({ description: 'El sitio no existe.' })
+  @ApiNotFoundResponse({
+    description: 'El sitio no existe o no pertenece al usuario.',
+  })
   @ApiOkResponse({
     description: 'El estado del sitio fue cambiado correctamente.',
   })
   @ApiBadRequestResponse({
     description: 'El siteId es inválido.',
   })
+  @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
   async changeSiteStatus(
     @Param('siteId', TransformObjectId) siteId: mongoose.Types.ObjectId,
     @CurrentUser() user: AuthUser
