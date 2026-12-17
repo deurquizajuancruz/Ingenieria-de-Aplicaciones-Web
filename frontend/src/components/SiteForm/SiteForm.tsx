@@ -1,4 +1,5 @@
 import { ApiError, apiFetch } from '../../api/apiFetch';
+import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
 import Col from 'react-bootstrap/Col';
 import Form from 'react-bootstrap/Form';
@@ -7,6 +8,7 @@ import type { Site } from './Site';
 import './SiteForm.css';
 import { useNavigate } from 'react-router-dom';
 import { useState, type SubmitEvent } from 'react';
+import { useAuth0 } from '@auth0/auth0-react';
 
 const placeholderExtractor: string = `function extract(req, res) {
   let $ = cheerio.load(res.body);
@@ -28,6 +30,8 @@ const placeholderResolver: string = `function pageResolver(request, response) {
 
 const SiteForm = () => {
   const navigate = useNavigate();
+  const { getAccessTokenSilently } = useAuth0();
+  const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [depth, setDepth] = useState('');
@@ -37,9 +41,9 @@ const SiteForm = () => {
 
   const submitForm = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError(null);
 
     const payload: Site = {
-      userId: '6ab059bdafbad0ade39c84d1', // harcoddeado por ahora
       name: name,
       url: url,
       depth: Number(depth),
@@ -49,10 +53,14 @@ const SiteForm = () => {
     }
 
     try {
-      await apiFetch('/sites', 'POST', payload);
+      const token = await getAccessTokenSilently();
+      if (!token) {
+        throw new ApiError(401, 'Missing token');
+      }
+      await apiFetch('/sites', token, 'POST', payload);
       navigate('/success', { state: name });
-    } catch (error: ApiError | any) {
-      throw new ApiError(error.code, error.message);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo guardar el sitio.');
     }
   }
 
@@ -130,6 +138,12 @@ const SiteForm = () => {
               />
             </Form.Group>
           </Col>
+
+          {error &&
+            <Col xs={12}>
+              <Alert variant="danger" className="mb-3" style={{ whiteSpace: 'pre-line' }}>{error}</Alert>
+            </Col>
+          }
 
           <Col xs={12}>
             <div className="form-footer d-flex justify-content-end gap-2">

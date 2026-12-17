@@ -1,9 +1,10 @@
-import { apiFetch } from '../../api/apiFetch';
+import { ApiError, apiFetch } from '../../api/apiFetch';
 import Button from 'react-bootstrap/Button';
 import Table from 'react-bootstrap/Table';
 import type { Site } from './Site';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth0 } from '@auth0/auth0-react';
 
 interface SiteResponse extends Site {
     _id: string,
@@ -18,12 +19,16 @@ const convertDate = (date: string) => {
 }
 
 const Sites = () => {
-    const userId: string = '6ab059bdafbad0ade39c84d1'; // hardcodeado por ahora
+    const { getAccessTokenSilently } = useAuth0();
     const [sites, setSites] = useState<SiteResponse[]>([]);
 
     const fetchUserSites = async () => {
         try {
-            const data = await apiFetch<SiteResponse[]>(`/sites?userId=${userId}`);
+            const token = await getAccessTokenSilently();
+            if (!token) {
+                throw new ApiError(401, 'Missing token');
+            }
+            const data = await apiFetch<SiteResponse[]>('/sites', token);
             setSites(data);
         } catch (error) {
 

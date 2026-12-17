@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { JobService } from '../services/job.service.js';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiBody,
   ApiCreatedResponse,
   ApiNotFoundResponse,
@@ -10,27 +11,28 @@ import {
   ApiOperation,
   ApiParam,
   ApiQuery,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { TransformObjectId } from '../helpers/transform-object-id.js';
 import { GetUserJobsDto } from '../dtos/job/get-user-jobs.dto.js';
+import { UserService } from '../services/user.service.js';
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import type { AuthUser } from '../auth/jwt.strategy.js';
 
+@ApiBearerAuth()
 @Controller('jobs')
 export class JobController {
-  constructor(private readonly jobService: JobService) {}
+  constructor(
+    private readonly jobService: JobService,
+    private readonly userService: UserService,
+  ) {}
 
   @Get('')
   @ApiOperation({
-    summary: 'Listar los jobs de un usuario y opcionalmente de un sitio',
+    summary: 'Listar los jobs del usuario autenticado y opcionalmente de un sitio',
     description:
-      'Devuelve los jobs disparados sobre los sitios del usuario dado. ' +
+      'Devuelve los jobs disparados sobre los sitios del usuario del token. ' +
       'Si se envía siteId, se acotan a ese sitio; el sitio debe pertenecer al usuario.',
-  })
-  @ApiQuery({
-    name: 'userId',
-    type: String,
-    required: true,
-    description: 'ObjectId del usuario dueño de los sitios.',
-    example: '507f1f77bcf86cd799439011',
   })
   @ApiQuery({
     name: 'siteId',
@@ -45,14 +47,18 @@ export class JobController {
       'Listado de jobs. Array vacío si el usuario no tiene sitios o no hay jobs.',
   })
   @ApiBadRequestResponse({
-    description: 'userId o siteId no son ObjectId válidos.',
+    description: 'El siteId no es un ObjectId válido.',
   })
   @ApiNotFoundResponse({
-    description: 'El usuario no existe, o el sitio no pertenece al usuario.',
+    description: 'El sitio no pertenece al usuario.',
   })
-  async getUserJobs(@Query() data: GetUserJobsDto) {
+  @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
+  async getUserJobs(
+    @CurrentUser() user: AuthUser,
+    @Query() data: GetUserJobsDto,
+  ) {
+    const { _id: userId } = await this.userService.findOrCreateBySub(user.id);
     const transformer = new TransformObjectId();
-    const userId = transformer.transform(data.userId);
     const siteId = data.siteId ? transformer.transform(data.siteId) : undefined;
     return await this.jobService.getUserJobs(userId, siteId);
   }
@@ -70,8 +76,10 @@ export class JobController {
   @ApiNotFoundResponse({ description: 'No existe un job con ese id.' })
   async getJob(
     @Param('jobId', TransformObjectId) jobId: mongoose.Types.ObjectId,
+    @CurrentUser() user: AuthUser
   ) {
-    return await this.jobService.getJob(jobId);
+    const { _id: userId } = await this.userService.findOrCreateBySub(user.id);
+    return await this.jobService.getJob(jobId, userId);
   }
 
   // eliminar

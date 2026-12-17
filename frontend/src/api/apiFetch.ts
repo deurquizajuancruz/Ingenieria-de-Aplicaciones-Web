@@ -11,10 +11,10 @@ export class ApiError extends Error {
     }
 }
 
-export const apiFetch = async<T>(path: string,  token: string, method: methodOperation = 'GET', body?: unknown): Promise<T> => {
+export const apiFetch = async<T>(path: string, token: string, method: methodOperation = 'GET', body?: unknown): Promise<T> => {
     try {
         const response = await fetch(`${API_URL}${path}`, {
-            method: method, headers: { 'Content-Type': 'application/json' },
+            method: method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: body !== undefined ? JSON.stringify(body) : undefined
         });
         if (!response.ok) {
@@ -24,8 +24,11 @@ export const apiFetch = async<T>(path: string,  token: string, method: methodOpe
                 : error?.message ?? 'Error inesperado';
             throw new ApiError(response.status, message);
         }
-        return response.json();
+        return await response.json();
     } catch (error) {
+        if (error instanceof ApiError) {
+            throw error;
+        }
         throw new ApiError(500, 'Error de servidor');
     }
 }

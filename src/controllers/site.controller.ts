@@ -5,7 +5,6 @@ import {
   Param,
   Patch,
   Post,
-  Query,
 } from '@nestjs/common';
 import { SiteService } from '../services/site.service.js';
 import { CreateSiteDto } from '../dtos/site/create-site.dto.js';
@@ -13,35 +12,35 @@ import mongoose from 'mongoose';
 import { TransformObjectId } from '../helpers/transform-object-id.js';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiQuery,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { UserService } from '../services/user.service.js';
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import type { AuthUser } from '../auth/jwt.strategy.js';
 
+@ApiBearerAuth()
 @Controller('sites')
 export class SiteController {
-  constructor(private readonly siteService: SiteService) {}
+  constructor(private readonly siteService: SiteService, private readonly userService: UserService) {}
 
   @Get('')
   @ApiOperation({
-    summary: 'Listar los sitios de un usuario',
-    description: 'Devuelve todos los sitios registrados por el usuario dado.',
-  })
-  @ApiQuery({
-    name: 'userId',
-    type: String,
-    description: 'ObjectId del usuario dueño de los sitios.',
-    example: '507f1f77bcf86cd799439011',
+    summary: 'Listar los sitios del usuario autenticado',
+    description:
+      'Devuelve todos los sitios registrados por el usuario del token.',
   })
   @ApiOkResponse({ description: 'Listado de sitios del usuario.' })
-  @ApiBadRequestResponse({ description: 'El userId no es un ObjectId válido.' })
-  @ApiNotFoundResponse({ description: 'No existe un usuario con ese id.' })
+  @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
   async getUserSites(
-    @Query('userId', TransformObjectId) userId: mongoose.Types.ObjectId,
+    @CurrentUser() user: AuthUser
   ) {
+    const {_id: userId} = await this.userService.findOrCreateBySub(user.id);
     return await this.siteService.getUserSites(userId);
   }
 
@@ -49,14 +48,16 @@ export class SiteController {
   @ApiOperation({
     summary: 'Crear un sitio',
     description:
-      'Registra un sitio con su profundidad, frecuencia y extractor.',
+      'Registra un sitio del usuario del token con su profundidad, frecuencia y extractor.',
   })
   @ApiCreatedResponse({ description: 'Sitio creado correctamente.' })
   @ApiBadRequestResponse({
     description: 'El body es inválido.',
   })
-  async createSite(@Body() body: CreateSiteDto) {
-    return await this.siteService.createSite(body);
+  @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
+  async createSite(@CurrentUser() user: AuthUser, @Body() body: CreateSiteDto) {
+    const { _id: userId } = await this.userService.findOrCreateBySub(user.id);
+    return await this.siteService.createSite(userId, body);
   }
 
   @Patch(':siteId/change-status')
@@ -80,7 +81,9 @@ export class SiteController {
   })
   async changeSiteStatus(
     @Param('siteId', TransformObjectId) siteId: mongoose.Types.ObjectId,
+    @CurrentUser() user: AuthUser
   ) {
-    return await this.siteService.changeSiteStatus(siteId);
+    const { _id: userId } = await this.userService.findOrCreateBySub(user.id);
+    return await this.siteService.changeSiteStatus(siteId, userId);
   }
 }

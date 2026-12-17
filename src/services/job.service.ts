@@ -44,9 +44,14 @@ export class JobService {
       .populate('siteId', 'name');
   }
 
-  async getJob(jobId: mongoose.Types.ObjectId) {
+  async getJob(jobId: mongoose.Types.ObjectId, userId: mongoose.Types.ObjectId) {
     const job = await this.jobModel.findById(jobId);
     if (job === null) {
+      throw new NotFoundException(`Job with id ${jobId.toString()} not found`);
+    }
+    const sites = await this.siteService.getUserSites(userId);
+    let idSites = sites.map((s) => s._id);
+    if (!idSites.some((sId) => sId.equals(job.siteId))) {
       throw new NotFoundException(`Job with id ${jobId.toString()} not found`);
     }
     return job;

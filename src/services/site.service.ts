@@ -12,11 +12,8 @@ export class SiteService {
     private readonly userService: UserService,
   ) {}
 
-  async createSite(data: CreateSiteDto) {
-    return this.siteModel.create({
-      ...data,
-      userId: new mongoose.Types.ObjectId(data.userId),
-    });
+  async createSite(userId: mongoose.Types.ObjectId, data: CreateSiteDto) {
+    return this.siteModel.create({ ...data, userId });
   }
 
   async getUserSites(userId: mongoose.Types.ObjectId) {
@@ -30,14 +27,19 @@ export class SiteService {
     return (await this.siteModel.exists({ _id: siteId })) !== null;
   }
 
-  async changeSiteStatus(siteId: mongoose.Types.ObjectId) {
+  async changeSiteStatus(siteId: mongoose.Types.ObjectId, userId: mongoose.Types.ObjectId) {
     const site = await this.siteModel.findById(siteId);
-    if (site == null) {
+    if (site == null || !site.userId.equals(userId)) {
       throw new NotFoundException(
-        `Site with id ${siteId.toString()} not found`,
+        `Site not found`,
       );
     }
     site.active = !site.active;
     return await site.save();
+  }
+
+  async existsUserSite(siteId: mongoose.Types.ObjectId, userId: mongoose.Types.ObjectId): Promise<boolean> {
+    const site = await this.siteModel.findById(siteId);
+    return site != null && site.userId.equals(userId);
   }
 }

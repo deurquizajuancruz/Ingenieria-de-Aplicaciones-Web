@@ -1,6 +1,5 @@
 import {
   IsInt,
-  IsMongoId,
   IsNotEmpty,
   IsOptional,
   IsPositive,
@@ -9,11 +8,6 @@ import {
 } from 'class-validator';
 
 export class CreateSiteDto {
-  // reemplazar
-  @IsNotEmpty()
-  @IsMongoId()
-  userId: string;
-
   @IsNotEmpty()
   @IsString()
   name: string;

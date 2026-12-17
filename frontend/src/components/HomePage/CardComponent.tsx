@@ -9,7 +9,6 @@ interface CardProps {
     redirectPath: string;
 }
 
-// Toda la card es clickeable gracias a "stretched-link" en el Link.
 const CardComponent = ({ title, text, icon, redirectPath }: CardProps) => {
     return (
         <Card className="feature-card h-100">

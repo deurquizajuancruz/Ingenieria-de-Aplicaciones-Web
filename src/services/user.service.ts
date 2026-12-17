@@ -6,7 +6,7 @@ import { CreateUserDto } from '../dtos/user/create-user.dto.js';
 
 @Injectable()
 export class UserService {
-  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
+  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) { }
 
   async createUser(sub: string) {
     if (await this.existsUserSub(sub)) {
@@ -21,5 +21,13 @@ export class UserService {
 
   async existsUserSub(sub: string) {
     return (await this.userModel.exists({ sub: sub })) !== null;
+  }
+
+  async findOrCreateBySub(sub: string) {
+    return this.userModel.findOneAndUpdate(
+      { sub },
+      { $setOnInsert: { sub } },
+      { upsert: true, new: true }
+    )
   }
 }
