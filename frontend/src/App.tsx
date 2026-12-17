@@ -4,6 +4,7 @@ import LoginForm from "./components/LogIn/LoginForm.tsx";
 import NavbarComponent from "./components/Navbar/Navbar.tsx";
 import ProtectedRoute from "./components/Routes/ProtectedRoute.tsx";
 import { Routes, Route } from 'react-router-dom';
+import Search from "./components/Search/Search.tsx";
 import Sidebar from "./components/Sidebar/Sidebar.tsx";
 import SiteForm from "./components/SiteForm/SiteForm.tsx";
 import Sites from "./components/SiteForm/Sites.tsx";
@@ -46,6 +47,7 @@ const App = () => {
             <Route path="/form" element={<SiteForm />} />
             <Route path="/sites" element={<Sites />} />
             <Route path="/jobs" element={<Jobs />} />
+            <Route path="/search" element={<Search />} />
           </Route>
         </Route>
       </Routes>

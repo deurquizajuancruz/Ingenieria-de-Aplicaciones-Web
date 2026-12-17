@@ -30,7 +30,6 @@ const NavbarComponent = ({ logged }: NavbarProps) => {
                             </span>
                         </span>
                     } align="end" id='navbar-dropdown'>
-                        <NavDropdown.Item href=""> Perfil </NavDropdown.Item>
                         <NavDropdown.Item as="button" onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}> Cerrar sesión </NavDropdown.Item>
                     </NavDropdown>
                 }
