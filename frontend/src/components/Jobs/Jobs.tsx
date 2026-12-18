@@ -1,9 +1,9 @@
-import { useSearchParams } from 'react-router-dom';
 import { ApiError, apiFetch } from '../../api/apiFetch';
-import { useEffect, useState } from 'react';
 import type { Job } from './Job';
-import Table from 'react-bootstrap/esm/Table';
 import { useAuth0 } from '@auth0/auth0-react';
+import { useEffect, useState } from 'react';
+import Table from 'react-bootstrap/esm/Table';
+import { useSearchParams } from 'react-router-dom';
 
 const convertDate = (date: string) => {
     return new Date(date).toLocaleDateString('es-AR')

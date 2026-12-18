@@ -1,5 +1,5 @@
-import { Navigate, Outlet } from "react-router-dom";
 import SpinnerComponent from "../Spinner/Spinner";
+import { Navigate, Outlet } from "react-router-dom";
 
 const ProtectedRoute = ({ logged, isLoading }: { logged: boolean, isLoading: boolean }) => {
 

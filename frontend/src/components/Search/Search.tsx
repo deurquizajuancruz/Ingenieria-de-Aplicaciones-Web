@@ -1,31 +1,27 @@
+import type { Job } from '../Jobs/Job';
+import SpinnerComponent from '../Spinner/Spinner';
+import NothingToSearch from './NothingToSearch';
+import RecentSearches from './RecentSearches';
+import { authGet, searchDocuments } from './searchApi';
+import SearchBar from './SearchBar';
+import SearchFilters from './SearchFilters';
+import SearchResultItem from './SearchResultItem';
+import type { SearchResponse } from './SearchTypes';
+import { useRecentSearches } from './useRecentSearches';
+import { useAuth0 } from '@auth0/auth0-react';
+import { useEffect, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
 import Col from 'react-bootstrap/Col';
 import Row from 'react-bootstrap/Row';
-import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useAuth0 } from '@auth0/auth0-react';
-import NothingToSearch from './NothingToSearch';
-import RecentSearches from './RecentSearches';
-import SearchBar from './SearchBar';
-import SearchFilters from './SearchFilters';
-import SearchResultItem from './SearchResultItem';
-import SpinnerComponent from '../Spinner/Spinner';
-import { authGet, searchDocuments } from './searchApi';
-import { useRecentSearches } from './useRecentSearches';
-import type { SearchResponse } from './SearchTypes';
-import type { Job } from '../Jobs/Job';
 import './Search.css';
 
-// Lo que hace falta saber antes de mostrar el buscador:
-// si el usuario tiene sitios y qué jobs completados tiene.
 interface Catalog {
     hasSites: boolean;
     completedJobs: Job[];
 }
 
-// El resultado se guarda junto con la búsqueda que lo pidió (`key`).
-// Si la key no coincide con la búsqueda actual, es que la nueva todavía está cargando.
 interface SearchState {
     key: string;
     data?: SearchResponse;
@@ -34,36 +30,31 @@ interface SearchState {
 
 const Search = () => {
     const { getAccessTokenSilently, user } = useAuth0();
-    // ProtectedRoute espera a que Auth0 termine de cargar, así que acá user ya está.
     const recent = useRecentSearches(user?.sub ?? 'anonymous');
-
-    // La URL es la única fuente de verdad: /search?q=...&siteId=...&jobId=...&page=...
-    // Así funcionan el botón "atrás", recargar la página y compartir el link.
     const [searchParams, setSearchParams] = useSearchParams();
     const q = searchParams.get('q')?.trim() ?? '';
     const siteId = searchParams.get('siteId') ?? '';
     const jobId = searchParams.get('jobId') ?? '';
     const page = Math.max(1, Math.floor(Number(searchParams.get('page'))) || 1);
-
     const [catalog, setCatalog] = useState<Catalog | null>(null);
     const [catalogError, setCatalogError] = useState(false);
     const canSearch = (catalog?.completedJobs.length ?? 0) > 0;
-
     const requestKey = JSON.stringify([q, siteId, jobId, page]);
     const [state, setState] = useState<SearchState | null>(null);
     const loading = q !== '' && state?.key !== requestKey;
 
-    // Cambia algunos parámetros de la URL y deja el resto. Un valor vacío lo borra.
     const updateParams = (changes: Record<string, string | number | undefined>) => {
         const next = new URLSearchParams(searchParams);
         for (const [name, value] of Object.entries(changes)) {
-            if (value === undefined || value === '') next.delete(name);
-            else next.set(name, String(value));
+            if (value === undefined || value === '') {
+                next.delete(name);
+            } else {
+                next.set(name, String(value));
+            }
         }
         setSearchParams(next);
     };
 
-    // Una búsqueda o un filtro nuevo vuelven a la página 1 (page: undefined).
     const search = (query: string) => {
         recent.add(query);
         updateParams({ q: query, page: undefined });
@@ -75,7 +66,6 @@ const Search = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Al entrar: sitios y jobs del usuario, en paralelo.
     useEffect(() => {
         let ignore = false;
         Promise.all([
@@ -83,25 +73,38 @@ const Search = () => {
             authGet<Job[]>(getAccessTokenSilently, '/jobs'),
         ])
             .then(([sites, jobs]) => {
-                if (ignore) return;
+                if (ignore) {
+                    return;
+                }
                 setCatalog({
                     hasSites: sites.length > 0,
                     completedJobs: jobs.filter((job) => job.state === 'completed'),
                 });
             })
-            .catch(() => { if (!ignore) setCatalogError(true); });
+            .catch(() => {
+                if (!ignore) {
+                    setCatalogError(true);
+                }
+            });
         return () => { ignore = true; };
     }, [getAccessTokenSilently]);
 
-    // Cada vez que cambia la búsqueda en la URL (y hay algo para buscar).
     useEffect(() => {
-        if (!q || !canSearch) return;
-        // Si el usuario cambia la búsqueda antes de que llegue la respuesta,
-        // se ignora la vieja para que no pise a la nueva.
+        if (!q || !canSearch) {
+            return;
+        }
         let ignore = false;
         searchDocuments(getAccessTokenSilently, { q, siteId: siteId || undefined, jobId: jobId || undefined, page })
-            .then((data) => { if (!ignore) setState({ key: requestKey, data }); })
-            .catch(() => { if (!ignore) setState({ key: requestKey, error: 'No se pudo realizar la búsqueda. Intentá de nuevo.' }); });
+            .then((data) => {
+                if (!ignore) {
+                    setState({ key: requestKey, data });
+                }
+            })
+            .catch(() => {
+                if (!ignore) {
+                    setState({ key: requestKey, error: 'No se pudo realizar la búsqueda. Intentá de nuevo.' });
+                }
+            });
         return () => { ignore = true; };
     }, [q, siteId, jobId, page, requestKey, canSearch, getAccessTokenSilently]);
 

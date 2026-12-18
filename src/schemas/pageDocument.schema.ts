@@ -1,6 +1,6 @@
+import { Job } from './job.schema.js';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import mongoose, { HydratedDocument } from 'mongoose';
-import { Job } from './job.schema.js';
 
 export type PageDocumentDocument = HydratedDocument<PageDocument>;
 

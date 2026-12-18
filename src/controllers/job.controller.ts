@@ -1,6 +1,10 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
-import mongoose from 'mongoose';
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import type { AuthUser } from '../auth/jwt.strategy.js';
+import { GetUserJobsDto } from '../dtos/job/get-user-jobs.dto.js';
+import { TransformObjectId } from '../helpers/transform-object-id.js';
 import { JobService } from '../services/job.service.js';
+import { UserService } from '../services/user.service.js';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -11,11 +15,7 @@ import {
   ApiQuery,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { TransformObjectId } from '../helpers/transform-object-id.js';
-import { GetUserJobsDto } from '../dtos/job/get-user-jobs.dto.js';
-import { UserService } from '../services/user.service.js';
-import { CurrentUser } from '../auth/current-user.decorator.js';
-import type { AuthUser } from '../auth/jwt.strategy.js';
+import mongoose from 'mongoose';
 
 @ApiBearerAuth()
 @Controller('jobs')

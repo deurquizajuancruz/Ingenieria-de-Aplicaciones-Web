@@ -1,6 +1,6 @@
+import type { ReactElement } from 'react';
 import Card from 'react-bootstrap/Card';
 import { Link } from 'react-router-dom';
-import type { ReactElement } from 'react';
 
 interface CardProps {
     title: string;

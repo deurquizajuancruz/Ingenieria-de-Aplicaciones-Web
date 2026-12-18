@@ -1,18 +1,13 @@
+import { type SubmitEvent, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import InputGroup from 'react-bootstrap/InputGroup';
-import { useState, type SubmitEvent } from 'react';
 
 interface SearchBarProps {
     initialQuery: string;
     onSearch: (query: string) => void;
 }
 
-// Lo que se escribe vive acá (estado local) y recién al apretar "Buscar"
-// pasa a la URL. Así no se dispara una búsqueda por cada tecla.
-// El padre le pone key={q}: si la búsqueda cambia desde afuera (una búsqueda
-// reciente, el botón "atrás"), React crea el componente de nuevo y el input
-// arranca con el término nuevo, sin necesidad de un useEffect.
 const SearchBar = ({ initialQuery, onSearch }: SearchBarProps) => {
     const [draft, setDraft] = useState(initialQuery);
 

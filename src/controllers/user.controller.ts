@@ -1,3 +1,6 @@
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import type { AuthUser } from '../auth/jwt.strategy.js';
+import { UserService } from '../services/user.service.js';
 import { Controller, Get } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -5,9 +8,6 @@ import {
   ApiOperation,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { UserService } from '../services/user.service.js';
-import { CurrentUser } from '../auth/current-user.decorator.js';
-import type { AuthUser } from '../auth/jwt.strategy.js';
 
 @ApiBearerAuth()
 @Controller('users')

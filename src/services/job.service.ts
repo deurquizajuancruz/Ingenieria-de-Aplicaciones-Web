@@ -1,8 +1,8 @@
+import { Job, JobDocument } from '../schemas/job.schema.js';
+import { SiteService } from './site.service.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import mongoose, { Model } from 'mongoose';
-import { Job, JobDocument } from '../schemas/job.schema.js';
-import { SiteService } from './site.service.js';
 
 @Injectable()
 export class JobService {

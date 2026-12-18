@@ -48,7 +48,6 @@
     padding: 2rem;
 }
 
-/* En pantallas chicas el sidebar queda solo con íconos */
 @media (max-width: 767.98px) {
     .sidebar {
         width: 68px;

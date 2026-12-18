@@ -1,7 +1,7 @@
+import type { Job } from '../Jobs/Job';
 import Col from 'react-bootstrap/Col';
 import Form from 'react-bootstrap/Form';
 import Row from 'react-bootstrap/Row';
-import type { Job } from '../Jobs/Job';
 
 interface SearchFiltersProps {
     completedJobs: Job[];
@@ -14,14 +14,10 @@ interface SearchFiltersProps {
 const jobLabel = (job: Job) =>
     new Date(job.createdAt).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 
-// Las opciones salen de los jobs completados: así nunca se ofrece un sitio
-// o un job que no tenga documentos para buscar.
 const SearchFilters = ({ completedJobs, siteId, jobId, onSiteChange, onJobChange }: SearchFiltersProps) => {
-    // Cada job trae su sitio (populate en el backend): se sacan los sitios sin repetir.
     const sites = [...new Map(completedJobs.map((job) => [job.siteId._id, job.siteId])).values()]
         .sort((a, b) => a.name.localeCompare(b.name));
 
-    // Jobs del sitio elegido, los más nuevos primero.
     const siteJobs = completedJobs
         .filter((job) => job.siteId._id === siteId)
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));

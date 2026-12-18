@@ -1,14 +1,14 @@
 import { ApiError, apiFetch } from '../../api/apiFetch';
+import type { Site } from './Site';
+import { useAuth0 } from '@auth0/auth0-react';
+import { type SubmitEvent, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
 import Col from 'react-bootstrap/Col';
 import Form from 'react-bootstrap/Form';
 import Row from 'react-bootstrap/Row';
-import type { Site } from './Site';
-import './SiteForm.css';
 import { useNavigate } from 'react-router-dom';
-import { useState, type SubmitEvent } from 'react';
-import { useAuth0 } from '@auth0/auth0-react';
+import './SiteForm.css';
 
 const placeholderExtractor: string = `function extract(req, res) {
   let $ = cheerio.load(res.body);

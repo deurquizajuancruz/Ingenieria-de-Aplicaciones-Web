@@ -1,5 +1,3 @@
-// Lo que devuelve el extractor del sitio. Como cada usuario escribe el suyo,
-// estos campos pueden no estar: por eso son opcionales y se aceptan otros.
 export interface DocumentData {
     name?: string,
     url?: string,
@@ -7,7 +5,6 @@ export interface DocumentData {
     [key: string]: unknown,
 }
 
-// Un documento encontrado (un PageDocument del backend).
 export interface SearchResult {
     _id: string,
     jobId: string,
@@ -16,7 +13,6 @@ export interface SearchResult {
     data: DocumentData,
 }
 
-// Lo que se le va a mandar a GET /pageDocuments/search.
 export interface SearchParams {
     q: string,
     siteId?: string,
@@ -24,7 +20,6 @@ export interface SearchParams {
     page: number,
 }
 
-// Lo que va a devolver GET /pageDocuments/search.
 export interface SearchResponse {
     results: SearchResult[],
     page: number,

@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom';
 
-// Se muestra en lugar del buscador cuando el usuario todavía no tiene
-// documentos: le explica por qué y lo lleva al paso que le falta.
 const NothingToSearch = ({ hasSites }: { hasSites: boolean }) => {
     return (
         <div className="surface empty-state nothing-to-search">

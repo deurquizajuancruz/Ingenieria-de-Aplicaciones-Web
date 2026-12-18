@@ -1,8 +1,8 @@
+import { CreateSiteDto } from '../dtos/site/create-site.dto.js';
+import { Site, SiteDocument } from '../schemas/site.schema.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import mongoose, { Model } from 'mongoose';
-import { Site, SiteDocument } from '../schemas/site.schema.js';
-import { CreateSiteDto } from '../dtos/site/create-site.dto.js';
 
 @Injectable()
 export class SiteService {

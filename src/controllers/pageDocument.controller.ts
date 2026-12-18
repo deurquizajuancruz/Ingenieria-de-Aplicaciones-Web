@@ -1,5 +1,9 @@
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import type { AuthUser } from '../auth/jwt.strategy.js';
+import { TransformObjectId } from '../helpers/transform-object-id.js';
+import { PageDocumentService } from '../services/pageDocument.service.js';
+import { UserService } from '../services/user.service.js';
 import { Controller, Get, Query } from '@nestjs/common';
-import mongoose from 'mongoose';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -9,11 +13,7 @@ import {
   ApiQuery,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { PageDocumentService } from '../services/pageDocument.service.js';
-import { TransformObjectId } from '../helpers/transform-object-id.js';
-import { CurrentUser } from '../auth/current-user.decorator.js';
-import type { AuthUser } from '../auth/jwt.strategy.js';
-import { UserService } from '../services/user.service.js';
+import mongoose from 'mongoose';
 
 @ApiBearerAuth()
 @Controller('pageDocuments')
