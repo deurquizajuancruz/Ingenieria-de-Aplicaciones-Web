@@ -107,10 +107,30 @@ export class CrawlerService {
                 depthLevel,
                 route: url,
                 data: item,
+                searchText: this.buildSearchText(item),
             })),
         );
 
         return { html, amountDocuments: validItems.length };
+    }
+
+    private buildSearchText(value: unknown): string {
+        if (typeof value === 'string') {
+            return value.trim();
+        }
+        if (typeof value === 'number' || typeof value === 'boolean') {
+            return String(value);
+        }
+        if (Array.isArray(value)) {
+            return value
+                .map((v) => this.buildSearchText(v))
+                .filter((text) => text !== '')
+                .join(' ');
+        }
+        if (typeof value === 'object' && value !== null) {
+            return this.buildSearchText(Object.values(value));
+        }
+        return '';
     }
 
     private extractLinks(site: SiteDocument, html: string, pageUrl: string): string[] {

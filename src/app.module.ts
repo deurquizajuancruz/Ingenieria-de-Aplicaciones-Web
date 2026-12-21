@@ -18,6 +18,7 @@ import { UserService } from './services/user.service.js';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -34,7 +35,7 @@ import { MongooseModule } from '@nestjs/mongoose';
       { name: PageDocument.name, schema: PageDocumentSchema },
       { name: Job.name, schema: JobSchema },
     ]),
-    AuthModule
+    AuthModule, ScheduleModule.forRoot()
   ],
   controllers: [
     UserController,

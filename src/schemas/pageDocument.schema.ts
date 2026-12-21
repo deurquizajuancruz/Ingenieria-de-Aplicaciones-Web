@@ -22,6 +22,9 @@ export class PageDocument {
 
   @Prop({ required: true, type: mongoose.Schema.Types.Mixed })
   data: Record<string, any>;
+
+  @Prop({ default: '', select: false })
+  searchText: string;
 }
 
 export const PageDocumentSchema = SchemaFactory.createForClass(PageDocument);

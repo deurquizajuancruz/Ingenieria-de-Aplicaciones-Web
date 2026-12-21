@@ -29,6 +29,10 @@ export class Site {
 
   @Prop({ default: true })
   active: boolean;
+
+  @Prop({ default: Date.now })
+  nextRunAt: Date;
 }
 
 export const SiteSchema = SchemaFactory.createForClass(Site);
+SiteSchema.index({ active: 1, nextRunAt: 1 })

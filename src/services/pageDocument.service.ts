@@ -13,7 +13,7 @@ export class PageDocumentService {
     @InjectModel(PageDocument.name)
     private pageDocumentModel: Model<PageDocumentDocument>,
     private readonly jobService: JobService,
-  ) {}
+  ) { }
 
   async getPageDocumentsJob(
     jobId: mongoose.Types.ObjectId,
@@ -21,5 +21,15 @@ export class PageDocumentService {
   ) {
     await this.jobService.getJob(jobId, userId);
     return this.pageDocumentModel.find({ jobId: jobId });
+  }
+
+  async getPageDocumentsText(
+    userId: mongoose.Types.ObjectId,
+    text: string
+  ) {
+    const userJobs = await this.jobService.getUserJobs(userId);
+    const userJobsId = userJobs.map((j) => j._id);
+    text = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return await this.pageDocumentModel.find({ jobId: { $in: userJobsId }, searchText: { $regex: text, $options: 'i' } });
   }
 }

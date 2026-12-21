@@ -14,11 +14,12 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import mongoose from 'mongoose';
+import { SearchTextDto } from '../dtos/pageDocument/search-text.dto.js';
 
 @ApiBearerAuth()
 @Controller('pageDocuments')
 export class PageDocumentController {
-  constructor(private readonly pageDocumentService: PageDocumentService, private readonly userService: UserService) {}
+  constructor(private readonly pageDocumentService: PageDocumentService, private readonly userService: UserService) { }
 
   @Get()
   @ApiOperation({
@@ -46,4 +47,24 @@ export class PageDocumentController {
     return await this.pageDocumentService.getPageDocumentsJob(jobId, userId);
   }
 
+  @Get('/search')
+  @ApiOperation({
+    summary: 'Buscar texto en documentos',
+    description: 'Busca un determinado texto dentro de los documentos y devuelve todos los pageDocuments que lo contengan'
+  })
+  @ApiQuery({
+    name: 'text',
+    type: String,
+    description: "Texto a buscar entre los documentos",
+    example: "Argentina"
+  })
+  @ApiOkResponse({ description: 'Listado de documentos con el texto. Devuelve vacío si no hay documentos que contengan ese texto' })
+  @ApiBadRequestResponse({ description: 'Texto vacío o inválido' })
+  @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
+  async searchPageDocuments(
+    @Query() data: SearchTextDto,
+    @CurrentUser() user: AuthUser) {
+    const { _id: userId } = await this.userService.findOrCreateBySub(user.id);
+    return await this.pageDocumentService.getPageDocumentsText(userId, data.text);
+  }
 }

@@ -12,17 +12,3 @@ export interface SearchResult {
     route: string,
     data: DocumentData,
 }
-
-export interface SearchParams {
-    q: string,
-    siteId?: string,
-    jobId?: string,
-    page: number,
-}
-
-export interface SearchResponse {
-    results: SearchResult[],
-    page: number,
-    totalPages: number,
-    total: number,
-}

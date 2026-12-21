@@ -9,7 +9,7 @@ export class JobService {
   constructor(
     @InjectModel(Job.name) private jobModel: Model<JobDocument>,
     private readonly siteService: SiteService,
-  ) {}
+  ) { }
 
   async getUserJobs(
     userId: mongoose.Types.ObjectId,
@@ -32,10 +32,7 @@ export class JobService {
 
   async getJob(jobId: mongoose.Types.ObjectId, userId: mongoose.Types.ObjectId) {
     const job = await this.jobModel.findById(jobId);
-    if (job === null) {
-      throw new NotFoundException(`Job with id ${jobId.toString()} not found`);
-    }
-    if (!(await this.siteService.existsUserSite(job.siteId, userId))) {
+    if (job === null || !(await this.siteService.existsUserSite(job.siteId, userId))) {
       throw new NotFoundException(`Job with id ${jobId.toString()} not found`);
     }
     return job;

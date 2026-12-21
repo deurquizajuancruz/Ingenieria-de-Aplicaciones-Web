@@ -6,7 +6,7 @@ import { authGet, searchDocuments } from './searchApi';
 import SearchBar from './SearchBar';
 import SearchFilters from './SearchFilters';
 import SearchResultItem from './SearchResultItem';
-import type { SearchResponse } from './SearchTypes';
+import type { SearchResult } from './SearchTypes';
 import { useRecentSearches } from './useRecentSearches';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useEffect, useState } from 'react';
@@ -24,9 +24,32 @@ interface Catalog {
 
 interface SearchState {
     key: string;
-    data?: SearchResponse;
+    results?: SearchResult[];
     error?: string;
 }
+
+const PAGE_SIZE = 10;
+
+const latestJobIds = (jobs: Job[]) => {
+    const latestBySite = new Map<string, Job>();
+    for (const job of jobs) {
+        const current = latestBySite.get(job.siteId._id);
+        if (!current || job.createdAt > current.createdAt) {
+            latestBySite.set(job.siteId._id, job);
+        }
+    }
+    return new Set([...latestBySite.values()].map((job) => job._id));
+};
+
+const allowedJobIds = (jobs: Job[], siteId: string, jobId: string) => {
+    if (jobId) {
+        return new Set([jobId]);
+    }
+    if (siteId) {
+        return latestJobIds(jobs.filter((job) => job.siteId._id === siteId));
+    }
+    return latestJobIds(jobs);
+};
 
 const Search = () => {
     const { getAccessTokenSilently, user } = useAuth0();
@@ -39,9 +62,8 @@ const Search = () => {
     const [catalog, setCatalog] = useState<Catalog | null>(null);
     const [catalogError, setCatalogError] = useState(false);
     const canSearch = (catalog?.completedJobs.length ?? 0) > 0;
-    const requestKey = JSON.stringify([q, siteId, jobId, page]);
     const [state, setState] = useState<SearchState | null>(null);
-    const loading = q !== '' && state?.key !== requestKey;
+    const loading = q !== '' && state?.key !== q;
 
     const updateParams = (changes: Record<string, string | number | undefined>) => {
         const next = new URLSearchParams(searchParams);
@@ -94,19 +116,19 @@ const Search = () => {
             return;
         }
         let ignore = false;
-        searchDocuments(getAccessTokenSilently, { q, siteId: siteId || undefined, jobId: jobId || undefined, page })
-            .then((data) => {
+        searchDocuments(getAccessTokenSilently, q)
+            .then((results) => {
                 if (!ignore) {
-                    setState({ key: requestKey, data });
+                    setState({ key: q, results });
                 }
             })
             .catch(() => {
                 if (!ignore) {
-                    setState({ key: requestKey, error: 'No se pudo realizar la búsqueda. Intentá de nuevo.' });
+                    setState({ key: q, error: 'No se pudo realizar la búsqueda. Intentá de nuevo.' });
                 }
             });
         return () => { ignore = true; };
-    }, [q, siteId, jobId, page, requestKey, canSearch, getAccessTokenSilently]);
+    }, [q, canSearch, getAccessTokenSilently]);
 
     const renderResults = () => {
         if (!q) {
@@ -123,8 +145,9 @@ const Search = () => {
         if (state?.error) {
             return <Alert variant="danger" className="m-3">{state.error}</Alert>;
         }
-        const data = state?.data;
-        if (!data || data.results.length === 0) {
+        const allowed = allowedJobIds(catalog?.completedJobs ?? [], siteId, jobId);
+        const filtered = (state?.results ?? []).filter((result) => allowed.has(result.jobId));
+        if (filtered.length === 0) {
             return (
                 <div className="empty-state">
                     <i className="bi bi-search"></i>
@@ -132,25 +155,29 @@ const Search = () => {
                 </div>
             );
         }
+        const total = filtered.length;
+        const totalPages = Math.ceil(total / PAGE_SIZE);
+        const currentPage = Math.min(page, totalPages);
+        const pageResults = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
         return (
             <>
                 <div className="search-results">
                     <p className="text-secondary small mt-2 mb-0">
-                        {data.total} {data.total === 1 ? 'resultado' : 'resultados'}
+                        {total} {total === 1 ? 'resultado' : 'resultados'}
                     </p>
-                    {data.results.map((result) => (
+                    {pageResults.map((result) => (
                         <SearchResultItem key={result._id} result={result} query={q} />
                     ))}
                 </div>
                 <div className="search-pagination d-flex justify-content-between align-items-center">
-                    <span className="text-secondary small">Página {data.page} de {data.totalPages}</span>
+                    <span className="text-secondary small">Página {currentPage} de {totalPages}</span>
                     <div className="d-flex gap-2">
-                        <Button variant="light" size="sm" disabled={data.page <= 1}
-                            onClick={() => goToPage(data.page - 1)} aria-label="Página anterior">
+                        <Button variant="light" size="sm" disabled={currentPage <= 1}
+                            onClick={() => goToPage(currentPage - 1)} aria-label="Página anterior">
                             <i className="bi bi-arrow-left"></i>
                         </Button>
-                        <Button variant="light" size="sm" disabled={data.page >= data.totalPages}
-                            onClick={() => goToPage(data.page + 1)} aria-label="Página siguiente">
+                        <Button variant="light" size="sm" disabled={currentPage >= totalPages}
+                            onClick={() => goToPage(currentPage + 1)} aria-label="Página siguiente">
                             <i className="bi bi-arrow-right"></i>
                         </Button>
                     </div>
