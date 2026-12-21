@@ -106,6 +106,17 @@ h1, h2, h3, h4, h5, h6 {
   padding-bottom: 0.6rem;
 }
 
+.app-navbar .nav-link,
+.app-navbar .nav-link:focus {
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link.show {
+  color: #fff;
+}
+
 .app-navbar .navbar-brand {
   display: flex;
   align-items: center;

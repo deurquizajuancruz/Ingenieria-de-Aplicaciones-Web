@@ -10,6 +10,7 @@ import {
 } from './schemas/pageDocument.schema.js';
 import { Site, SiteSchema } from './schemas/site.schema.js';
 import { User, UserSchema } from './schemas/user.schema.js';
+import { CrawlerService } from './services/crawler.service.js';
 import { JobService } from './services/job.service.js';
 import { PageDocumentService } from './services/pageDocument.service.js';
 import { SiteService } from './services/site.service.js';
@@ -41,6 +42,6 @@ import { MongooseModule } from '@nestjs/mongoose';
     JobController,
     PageDocumentController,
   ],
-  providers: [UserService, SiteService, JobService, PageDocumentService],
+  providers: [UserService, SiteService, JobService, PageDocumentService, CrawlerService],
 })
 export class AppModule {}

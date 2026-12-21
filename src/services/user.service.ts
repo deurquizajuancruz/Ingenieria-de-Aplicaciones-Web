@@ -11,7 +11,7 @@ export class UserService {
     return this.userModel.findOneAndUpdate(
       { sub },
       { $setOnInsert: { sub } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     );
   }
 }
