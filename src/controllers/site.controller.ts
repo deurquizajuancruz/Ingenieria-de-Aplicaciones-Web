@@ -2,7 +2,6 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { AuthUser } from '../auth/jwt.strategy.js';
 import { CreateSiteDto } from '../dtos/site/create-site.dto.js';
 import { TransformObjectId } from '../helpers/transform-object-id.js';
-import { CrawlerService } from '../services/crawler.service.js';
 import { SiteService } from '../services/site.service.js';
 import { UserService } from '../services/user.service.js';
 import {
@@ -30,8 +29,7 @@ import mongoose from 'mongoose';
 export class SiteController {
   constructor(
     private readonly siteService: SiteService,
-    private readonly userService: UserService,
-    private readonly crawlerService: CrawlerService) { }
+    private readonly userService: UserService) { }
 
   @Get('')
   @ApiOperation({
@@ -61,10 +59,7 @@ export class SiteController {
   @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
   async createSite(@CurrentUser() user: AuthUser, @Body() body: CreateSiteDto) {
     const { _id: userId } = await this.userService.findOrCreateBySub(user.id);
-    const site = await this.siteService.createSite(userId, body);
-    await this.crawlerService.startJob(site);
-
-    return site;
+    return await this.siteService.createSite(userId, body);
   }
 
   @Patch(':siteId/change-status')
@@ -96,33 +91,5 @@ export class SiteController {
     const { _id: userId } = await this.userService.findOrCreateBySub(user.id);
     return await this.siteService.changeSiteStatus(siteId, userId);
   }
-
-  // @Post(':siteId/crawl')
-  // @ApiOperation({
-  //   summary: 'Iniciar el crawling de sitio',
-  //   description: 'Inicia el crawling para que los jobs se empiecen a ejecutar automáticamente'
-  // })
-  // @ApiParam({
-  //   name: 'siteId',
-  //   type: String,
-  //   description: 'SiteId del sitio a crawlear',
-  // })
-  // @ApiNotFoundResponse({
-  //   description: 'El sitio no existe o no pertenece al usuario.',
-  // })
-  // @ApiOkResponse({
-  //   description: 'El crawling del sitio fue empezado correctamente.',
-  // })
-  // @ApiBadRequestResponse({
-  //   description: 'El siteId es inválido.',
-  // })
-  // @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
-  // async crawlSite(
-  //   @Param('siteId', TransformObjectId) siteId: mongoose.Types.ObjectId,
-  //   @CurrentUser() user: AuthUser
-  // ) {
-  //   const { _id: userId } = await this.userService.findOrCreateBySub(user.id);
-  //   return 0;
-  // }
 
 }

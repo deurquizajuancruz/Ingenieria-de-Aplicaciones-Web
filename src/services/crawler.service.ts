@@ -3,18 +3,21 @@ import { Job, JobDocument } from '../schemas/job.schema.js';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { PageDocument } from '../schemas/pageDocument.schema.js';
-import { SiteDocument } from '../schemas/site.schema.js';
+import { Site, SiteDocument } from '../schemas/site.schema.js';
 import { StateEnum } from '../schemas/job.schema.js';
 import * as cheerio from 'cheerio';
 import vm from 'node:vm';
+import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
 export class CrawlerService {
     private static readonly MAX_PAGES = 100;
+    private static readonly HOUR_MS = 3600000;
 
     constructor(
         @InjectModel(Job.name) private jobModel: Model<JobDocument>,
-        @InjectModel(PageDocument.name) private pageDocumentModel: Model<PageDocument>
+        @InjectModel(PageDocument.name) private pageDocumentModel: Model<PageDocument>,
+        @InjectModel(Site.name) private siteModel: Model<SiteDocument>
     ) { }
 
     async startJob(site: SiteDocument) {
@@ -180,5 +183,22 @@ export class CrawlerService {
         }
 
         return [...links];
+    }
+
+    @Cron(CronExpression.EVERY_MINUTE)
+    private async scheduleJobs() {
+        const now = Date.now();
+        const sites = await this.siteModel.find({
+            active: true, nextRunAt: { $lte: new Date(now) }
+        });
+        for (const site of sites) {
+            try {
+                site.nextRunAt = new Date(now + (site.frequencyHours * CrawlerService.HOUR_MS));
+                await site.save();
+                await this.startJob(site);
+            } catch (error) {
+                console.error(`No se pudo programar el crawl del sitio ${site._id}`, error);
+            }
+        }
     }
 }
