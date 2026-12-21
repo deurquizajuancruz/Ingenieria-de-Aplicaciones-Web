@@ -1,0 +1,117 @@
+.jobs-layout {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+}
+
+.jobs-layout > .app-table-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+.job-row {
+    cursor: pointer;
+}
+
+.app-table tbody tr.job-row.selected > * {
+    background-color: rgba(var(--app-accent-rgb), 0.08);
+}
+
+.app-table tbody tr.job-row.selected > th {
+    box-shadow: inset 3px 0 0 var(--app-accent);
+}
+
+.job-panel {
+    width: 340px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 2rem);
+    overflow: hidden;
+}
+
+.job-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--app-border);
+}
+
+.job-panel-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+}
+
+.job-panel-subtitle {
+    color: var(--app-muted);
+    font-size: 0.85rem;
+}
+
+.job-panel-empty {
+    padding: 2rem 1.25rem;
+    text-align: center;
+    color: var(--app-muted);
+}
+
+.job-panel-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+}
+
+.job-panel-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.job-panel-item:last-child {
+    border-bottom: 0;
+}
+
+.job-panel-item-title {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.job-panel-item-route {
+    font-size: 0.8rem;
+    color: var(--app-muted);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.job-panel-item-route:hover {
+    color: var(--app-accent-hover);
+    text-decoration: underline;
+}
+
+.job-panel-item-level {
+    font-size: 0.75rem;
+    color: var(--app-muted);
+}
+
+@media (max-width: 991.98px) {
+    .jobs-layout {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .job-panel {
+        width: 100%;
+        position: static;
+        max-height: 70vh;
+    }
+}

@@ -1,12 +1,12 @@
-import { ApiError, apiFetch } from '../../api/apiFetch';
-import type { Site } from './Site';
+import { ApiError, apiFetch } from '../../api/apiFetch.js';
+import type { Site } from './Site.js';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useEffect, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Table from 'react-bootstrap/Table';
 import { Link } from 'react-router-dom';
 
-interface SiteResponse extends Site {
+export interface SiteResponse extends Site {
     _id: string,
     active: boolean,
     createdAt: string,

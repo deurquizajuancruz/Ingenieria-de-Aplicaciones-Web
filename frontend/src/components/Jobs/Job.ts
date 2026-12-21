@@ -11,5 +11,6 @@ export interface Job {
     amountDocuments: number,
     createdAt: string,
     updatedAt: string,
+    finishedAt?: string,
     __v: number,
 }

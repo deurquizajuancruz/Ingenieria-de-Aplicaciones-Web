@@ -15,7 +15,7 @@ export class Site {
   @Prop({ required: true })
   url: string;
 
-  @Prop({ required: true, max: 5, min: 1 })
+  @Prop({ required: true, min: 1 })
   depth: number;
 
   @Prop({ required: true, min: 1 })

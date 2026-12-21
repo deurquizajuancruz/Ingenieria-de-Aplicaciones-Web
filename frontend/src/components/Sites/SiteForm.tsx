@@ -1,5 +1,5 @@
-import { ApiError, apiFetch } from '../../api/apiFetch';
-import type { Site } from './Site';
+import { ApiError, apiFetch } from '../../api/apiFetch.js';
+import type { Site } from './Site.js';
 import { useAuth0 } from '@auth0/auth0-react';
 import { type SubmitEvent, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';

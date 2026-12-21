@@ -10,6 +10,7 @@ import vm from 'node:vm';
 
 @Injectable()
 export class CrawlerService {
+    private static readonly MAX_PAGES = 100;
 
     constructor(
         @InjectModel(Job.name) private jobModel: Model<JobDocument>,
@@ -30,7 +31,51 @@ export class CrawlerService {
     }
 
     private async crawl(site: SiteDocument, job: JobDocument) {
-        const res = await fetch(site.url);
+        const homeUrl = new URL(site.url);
+        homeUrl.hash = '';
+
+        const queue: { url: string; depthLevel: number }[] = [{ url: homeUrl.href, depthLevel: 0 }];
+        const visited = new Set<string>([homeUrl.href]);
+        job.numberPages = 0;
+        job.amountDocuments = 0;
+
+        while (queue.length > 0 && job.numberPages < CrawlerService.MAX_PAGES) {
+            const { url, depthLevel } = queue.shift()!;
+
+            try {
+                const page = await this.processPage(site, job, url, depthLevel);
+                job.numberPages++;
+                job.amountDocuments += page.amountDocuments;
+                await job.save();
+
+                if (depthLevel + 1 < site.depth) {
+                    for (const link of this.extractLinks(site, page.html, url)) {
+                        if (!visited.has(link)) {
+                            visited.add(link);
+                            queue.push({ url: link, depthLevel: depthLevel + 1 });
+                        }
+                    }
+                }
+            } catch (error) {
+                if (depthLevel === 0) {
+                    throw error;
+                }
+                console.warn(`Job ${job._id}: se salteó ${url}`, error instanceof Error ? error.message : error);
+            }
+        }
+
+        job.state = StateEnum.COMPLETED;
+        job.finishedAt = new Date();
+        await job.save();
+    }
+
+    private async processPage(
+        site: SiteDocument,
+        job: JobDocument,
+        url: string,
+        depthLevel: number,
+    ): Promise<{ html: string; amountDocuments: number }> {
+        const res = await fetch(url);
 
         if (!res.ok) {
             throw new Error(`Error HTTP: ${res.status}`);
@@ -39,42 +84,81 @@ export class CrawlerService {
         const html = await res.text();
         const context = {
             cheerio: cheerio,
-            request: { url: site.url },
+            request: { url },
             response: { body: html },
         };
         const code = site.extractor + '\nextract(request, response)';
         const result = vm.runInNewContext(code, context, { timeout: 1000 });
-        // Array.isArray y no instanceof: el array se crea dentro del contexto de vm,
-        // que tiene su propio constructor Array distinto al de este proceso.
         if (!Array.isArray(result)) {
             throw new Error('El extractor debe devolver un array');
         }
-        console.log(result);
 
-        // Paso 1: validar. Solo se guardan objetos; null, strings, números y arrays se descartan.
-        // (typeof null y typeof [] también dan 'object', por eso los chequeos extra).
         const validItems = result.filter(
             (item) => typeof item === 'object' && item !== null && !Array.isArray(item),
         );
         const discarded = result.length - validItems.length;
         if (discarded > 0) {
-            console.warn(`Job ${job._id}: ${discarded} item(s) descartados en ${site.url} (no son objetos)`);
+            console.warn(`Job ${job._id}: ${discarded} item(s) descartados en ${url} (no son objetos)`);
         }
 
-        // Paso 2: guardar todo en una sola operación.
         await this.pageDocumentModel.insertMany(
             validItems.map((item) => ({
                 jobId: job._id,
-                depthLevel: 0,
-                route: site.url,
+                depthLevel,
+                route: url,
                 data: item,
             })),
         );
 
-        job.numberPages = 1;
-        job.amountDocuments = validItems.length;
-        job.state = StateEnum.COMPLETED;
-        job.finishedAt = new Date();
-        await job.save();
+        return { html, amountDocuments: validItems.length };
+    }
+
+    private extractLinks(site: SiteDocument, html: string, pageUrl: string): string[] {
+        let rawLinks: unknown;
+
+        if (site.resolver) {
+            const context = {
+                cheerio: cheerio,
+                request: { url: pageUrl },
+                response: { body: html },
+            };
+            const code = site.resolver + '\npageResolver(request, response)';
+            rawLinks = vm.runInNewContext(code, context, { timeout: 1000 });
+        } else {
+            const $ = cheerio.load(html);
+            rawLinks = $('a').map((i, el) => $(el).attr('href')).get();
+        }
+
+        if (!Array.isArray(rawLinks)) {
+            throw new Error('El resolver debe devolver un array');
+        }
+
+        const siteHostname = new URL(site.url).hostname;
+        const links = new Set<string>();
+
+        for (const href of rawLinks) {
+            if (typeof href !== 'string') {
+                continue;
+            }
+
+            let url: URL;
+            try {
+                url = new URL(href, pageUrl);
+            } catch {
+                continue;
+            }
+
+            if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+                continue;
+            }
+            if (url.hostname !== siteHostname) {
+                continue;
+            }
+
+            url.hash = '';
+            links.add(url.href);
+        }
+
+        return [...links];
     }
 }
