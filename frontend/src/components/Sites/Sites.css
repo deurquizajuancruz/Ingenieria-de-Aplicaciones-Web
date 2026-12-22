@@ -1,0 +1,13 @@
+.site-switch.form-switch {
+    padding-left: 0;
+    margin-bottom: 0;
+    min-height: auto;
+}
+
+.site-switch .form-check-input {
+    float: none;
+    margin: 0;
+    width: 3rem;
+    height: 1.6rem;
+    cursor: pointer;
+}

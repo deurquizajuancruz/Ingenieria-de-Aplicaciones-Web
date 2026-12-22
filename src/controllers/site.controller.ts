@@ -54,7 +54,7 @@ export class SiteController {
   })
   @ApiCreatedResponse({ description: 'Sitio creado correctamente.' })
   @ApiBadRequestResponse({
-    description: 'El body es inválido.',
+    description: 'El body es inválido, o el extractor o el resolver no definen una función válida.',
   })
   @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
   async createSite(@CurrentUser() user: AuthUser, @Body() body: CreateSiteDto) {

@@ -6,6 +6,7 @@ const links = [
     { to: '/sites', label: 'Mis sitios', icon: 'bi-globe2' },
     { to: '/jobs', label: 'Jobs', icon: 'bi-list-task' },
     { to: '/search', label: 'Búsqueda', icon: 'bi-search' },
+    { to: '/api-key', label: 'API Key', icon: 'bi-key' },
 ];
 
 const Sidebar = () => {

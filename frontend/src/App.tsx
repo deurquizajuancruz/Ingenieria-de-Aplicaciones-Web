@@ -1,4 +1,5 @@
 import { apiFetch } from "./api/apiFetch.ts";
+import ApiKey from "./components/ApiKey/ApiKey.tsx";
 import HomePage from "./components/HomePage/HomePage.tsx";
 import Jobs from "./components/Jobs/Jobs.tsx";
 import LoginForm from "./components/LogIn/LoginForm.tsx";
@@ -50,6 +51,7 @@ const App = () => {
             <Route path="/sites" element={<Sites />} />
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/search" element={<Search />} />
+            <Route path="/api-key" element={<ApiKey />} />
           </Route>
         </Route>
       </Routes>

@@ -25,33 +25,40 @@ const HomePage = () => {
                 </div>
 
                 <Row className="g-4 justify-content-center">
-                    <Col xs={12} sm={6} lg={3}>
+                    <Col xs={12} sm={6} lg={4}>
                         <CardComponent
                             title="Registrar un sitio"
                             text="Registrá un sitio para que se ejecuten jobs con una frecuencia determinada"
                             icon={<i className="bi bi-plus-circle"></i>}
                             redirectPath="/form" />
                     </Col>
-                    <Col xs={12} sm={6} lg={3}>
+                    <Col xs={12} sm={6} lg={4}>
                         <CardComponent
                             title="Mis Sitios"
                             text="Consultá los sitios que registraste para ejecutar jobs"
                             icon={<i className="bi bi-globe2"></i>}
                             redirectPath="/sites" />
                     </Col>
-                    <Col xs={12} sm={6} lg={3}>
+                    <Col xs={12} sm={6} lg={4}>
                         <CardComponent
                             title="Mis Jobs"
                             text="Consultá tus jobs y sus documentos"
                             icon={<i className="bi bi-list-task"></i>}
                             redirectPath="/jobs" />
                     </Col>
-                    <Col xs={12} sm={6} lg={3}>
+                    <Col xs={12} sm={6} lg={4}>
                         <CardComponent
                             title="Búsqueda"
                             text="Buscá información recopilada por tus Jobs"
                             icon={<i className="bi bi-search"></i>}
                             redirectPath="/search" />
+                    </Col>
+                    <Col xs={12} sm={6} lg={4}>
+                        <CardComponent
+                            title="API Key"
+                            text="Obtené tu API Key para poder realizar búsquedas externamente"
+                            icon={<i className="bi bi-key"></i>}
+                            redirectPath="/api-key" />
                     </Col>
                 </Row>
             </Container>

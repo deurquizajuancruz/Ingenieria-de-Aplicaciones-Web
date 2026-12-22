@@ -12,7 +12,7 @@ export class User {
     required: false,
     index: {
       unique: true,
-      partialFilterExpression: { apiKey: { type: 'string' } },
+      partialFilterExpression: { apiKey: { $type: 'string' } },
     },
   })
   apiKey?: string;

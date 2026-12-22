@@ -1,4 +1,5 @@
 import { CreateSiteDto } from '../dtos/site/create-site.dto.js';
+import { validateSnippet } from '../helpers/validate-snippet.js';
 import { Site, SiteDocument } from '../schemas/site.schema.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -11,6 +12,10 @@ export class SiteService {
   ) {}
 
   async createSite(userId: mongoose.Types.ObjectId, data: CreateSiteDto) {
+    validateSnippet('Document extractor', data.extractor, 'extract');
+    if (data.resolver) {
+      validateSnippet('Page resolver', data.resolver, 'pageResolver');
+    }
     return this.siteModel.create({ ...data, userId });
   }
 

@@ -31,5 +31,6 @@ export class CreateSiteDto {
   extractor: string;
 
   @IsOptional()
+  @IsString()
   resolver?: string;
 }

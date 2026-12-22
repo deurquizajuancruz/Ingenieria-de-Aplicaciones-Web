@@ -3,19 +3,15 @@
   opacity: 1;
 }
 
-.code-textarea,
-.code-textarea:focus {
+.form-control.code-textarea,
+.form-control.code-textarea:focus {
   font-family: var(--bs-font-monospace);
   font-size: 0.85rem;
   line-height: 1.6;
-  background-color: var(--app-dark);
-  color: #e2e8f0;
-  border-color: var(--app-dark-2);
-  caret-color: #a5b4fc;
   resize: vertical;
 }
 
-.code-textarea:focus {
+.form-control.code-textarea:focus {
   border-color: var(--app-accent);
 }
 
