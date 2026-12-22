@@ -9,6 +9,32 @@
     min-width: 0;
 }
 
+.sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+}
+
+.sort-button > i {
+    opacity: 0.4;
+}
+
+.sort-button:hover,
+.sort-button.active {
+    color: var(--app-accent-hover);
+}
+
+.sort-button.active > i {
+    opacity: 1;
+}
+
 .job-row {
     cursor: pointer;
 }

@@ -1,6 +1,7 @@
 import { AuthModule } from './auth/auth.module.js';
 import { JobController } from './controllers/job.controller.js';
 import { PageDocumentController } from './controllers/pageDocument.controller.js';
+import { SearchController } from './controllers/search.controller.js';
 import { SiteController } from './controllers/site.controller.js';
 import { UserController } from './controllers/user.controller.js';
 import { Job, JobSchema } from './schemas/job.schema.js';
@@ -42,6 +43,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     SiteController,
     JobController,
     PageDocumentController,
+    SearchController
   ],
   providers: [UserService, SiteService, JobService, PageDocumentService, CrawlerService],
 })

@@ -4,6 +4,7 @@ import { UserService } from '../services/user.service.js';
 import { Controller, Get, Post } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
   ApiUnauthorizedResponse,
@@ -29,8 +30,15 @@ export class UserController {
   @Post('me/api-key')
   @ApiOperation({
     summary: 'Obtener una API Key para el usuario',
-    description: 'Genera una nueva API Key para el usuaro'
+    description: 'Genera una nueva API Key para el usuario'
   })
+  @ApiCreatedResponse({
+    description: 'API Key generada. Si ya existía una, la anterior deja de funcionar.',
+    schema: {
+      example: { apiKey: '3f2b8c1e-9d4a-4e6b-8a57-1c0d9e7f2b34' },
+    },
+  })
+  @ApiUnauthorizedResponse({ description: 'Token ausente o inválido.' })
   async generateApiKey(@CurrentUser() user: AuthUser) {
     return this.userService.generateApiKey(user.id);
   }

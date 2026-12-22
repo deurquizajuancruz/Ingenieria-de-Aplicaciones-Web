@@ -21,4 +21,8 @@ export class UserService {
     await this.userModel.updateOne({ sub }, { $set: { apiKey } }, { upsert: true });
     return { apiKey };
   }
+
+  async findByApiKey(apiKey: string) {
+    return this.userModel.findOne({apiKey});
+  }
 }

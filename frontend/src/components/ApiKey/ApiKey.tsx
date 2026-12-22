@@ -139,7 +139,7 @@ const ApiKey = () => {
                                 />
                                 <Button variant="outline-primary" onClick={copyApiKey}>
                                     <i className={`bi ${copied ? 'bi-check-lg' : 'bi-clipboard'} me-2`}></i>
-                                    {copied ? 'Copiado' : 'Copiar'}
+                                    {copied ? 'Copiada' : 'Copiar'}
                                 </Button>
                             </InputGroup>
                             <Form.Text>

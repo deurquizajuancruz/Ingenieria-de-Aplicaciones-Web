@@ -36,6 +36,38 @@ const formatDuration = (job: Job) => {
     return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
+type SortColumn = 'site' | 'date' | 'pages' | 'documents' | 'state' | 'duration';
+
+const COLUMNS: { column: SortColumn, label: string }[] = [
+    { column: 'site', label: 'Sitio' },
+    { column: 'date', label: 'Fecha' },
+    { column: 'pages', label: 'Páginas' },
+    { column: 'documents', label: 'Documentos' },
+    { column: 'state', label: 'Estado' },
+    { column: 'duration', label: 'Duración' },
+];
+
+const STATE_LABELS: Record<Job['state'], string> = {
+    'in progress': 'En progreso',
+    'completed': 'Completado',
+    'failed': 'Fallido',
+};
+
+const createdTime = (job: Job) => new Date(job.createdAt).getTime();
+
+const compareJobs = (a: Job, b: Job, column: SortColumn) => {
+    const duration = (job: Job) => job.finishedAt ? new Date(job.finishedAt).getTime() - createdTime(job) : -1;
+
+    switch (column) {
+        case 'site': return a.siteId.name.localeCompare(b.siteId.name, 'es');
+        case 'date': return createdTime(a) - createdTime(b);
+        case 'pages': return a.numberPages - b.numberPages;
+        case 'documents': return a.amountDocuments - b.amountDocuments;
+        case 'state': return STATE_LABELS[a.state].localeCompare(STATE_LABELS[b.state], 'es');
+        case 'duration': return duration(a) - duration(b);
+    }
+};
+
 const Jobs = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const { getAccessTokenSilently } = useAuth0();
@@ -44,8 +76,25 @@ const Jobs = () => {
     const [sites, setSites] = useState<SiteResponse[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+    const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
+    const [ascending, setAscending] = useState(true);
+    const sortedJobs = [...jobs].sort((a, b) => {
+        const result = sortColumn ? compareJobs(a, b, sortColumn) : 0;
+        return (ascending ? result : -result) || createdTime(b) - createdTime(a);
+    });
     const selectedJob = jobs.find((job) => job._id === selectedJobId) ?? null;
     const hasJobsInProgress = jobs.some((job) => job.state === 'in progress');
+
+    const handleSort = (column: SortColumn) => {
+        if (column !== sortColumn) {
+            setSortColumn(column);
+            setAscending(true);
+        } else if (ascending) {
+            setAscending(false);
+        } else {
+            setSortColumn(null);
+        }
+    };
 
     const toggleJob = (job: Job) => {
         setSelectedJobId((current) => (current === job._id ? null : job._id));
@@ -127,12 +176,28 @@ const Jobs = () => {
                     <Table hover responsive className="app-table align-middle">
                         <thead>
                             <tr>
-                                <th scope="col"> Sitio </th>
-                                <th scope="col"> Fecha </th>
-                                <th scope="col"> Páginas </th>
-                                <th scope="col"> Documentos </th>
-                                <th scope="col"> Estado </th>
-                                <th scope="col"> Duración </th>
+                                {COLUMNS.map(({ column, label }) => {
+                                    const active = column === sortColumn;
+                                    return (
+                                        <th
+                                            key={column}
+                                            scope="col"
+                                            aria-sort={active ? (ascending ? 'ascending' : 'descending') : undefined}
+                                        >
+                                            <button
+                                                type="button"
+                                                className={`sort-button ${active ? 'active' : ''}`}
+                                                onClick={() => handleSort(column)}
+                                            >
+                                                {label}
+                                                <i
+                                                    className={`bi ${!active ? 'bi-arrow-down-up' : ascending ? 'bi-arrow-up' : 'bi-arrow-down'}`}
+                                                    aria-hidden="true"
+                                                ></i>
+                                            </button>
+                                        </th>
+                                    );
+                                })}
                             </tr>
                         </thead>
                         <tbody>
@@ -146,7 +211,7 @@ const Jobs = () => {
                                 </tr>
                             )}
     
-                            {jobs.map((job) => {
+                            {sortedJobs.map((job) => {
                                 return (
                                     <tr
                                         key={job._id}
@@ -165,8 +230,7 @@ const Jobs = () => {
                                         <td>
                                             <span className={`status ${job.state === 'in progress' ? 'status-progress' :
                                                 job.state === 'completed' ? 'status-success' : 'status-danger'}`}>
-                                                {job.state === 'in progress' ? 'En progreso' :
-                                                    job.state === 'completed' ? 'Completado' : 'Fallido'}
+                                                {STATE_LABELS[job.state]}
                                             </span>
                                         </td>
                                         <td>
