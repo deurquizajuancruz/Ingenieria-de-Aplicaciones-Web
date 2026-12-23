@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { Job, JobDocument } from '../schemas/job.schema.js';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
@@ -10,7 +10,7 @@ import vm from 'node:vm';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
-export class CrawlerService {
+export class CrawlerService implements OnModuleInit {
     private static readonly MAX_PAGES = 100;
     private static readonly HOUR_MS = 3600000;
 
@@ -19,6 +19,13 @@ export class CrawlerService {
         @InjectModel(PageDocument.name) private pageDocumentModel: Model<PageDocument>,
         @InjectModel(Site.name) private siteModel: Model<SiteDocument>
     ) { }
+
+    async onModuleInit() {
+        await this.jobModel.updateMany(
+            { state: StateEnum.IN_PROGRESS },
+            { $set: { state: StateEnum.FAILED } },
+        );
+    }
 
     async startJob(site: SiteDocument) {
         const job = await this.jobModel.create({

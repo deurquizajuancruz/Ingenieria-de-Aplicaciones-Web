@@ -31,6 +31,9 @@ export class SiteService {
       );
     }
     site.active = !site.active;
+    if (site.active) {
+      site.nextRunAt = new Date();
+    }
     return await site.save();
   }
 
