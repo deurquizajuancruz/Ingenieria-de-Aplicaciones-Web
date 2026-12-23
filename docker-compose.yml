@@ -1,0 +1,51 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      MONGODB_URI: mongodb://mongo:27017/search-service
+      AUTH0_ISSUER: https://${AUTH0_DOMAIN:-dev-mvv2g3uepitzwd5y.us.auth0.com}/
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-http://localhost:3000}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(() => process.exit(0), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+        VITE_AUTH0_DOMAIN: ${AUTH0_DOMAIN:-dev-mvv2g3uepitzwd5y.us.auth0.com}
+        VITE_AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:-MJwbpeDNVhrqvxamW0aUMtJAn2jwRdUV}
+        VITE_AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-http://localhost:3000}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo-data:

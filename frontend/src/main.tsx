@@ -7,7 +7,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import './theme.css';
 
-const API_URL = import.meta.env.VITE_API_URL;
+const AUTH0_AUDIENCE = import.meta.env.VITE_AUTH0_AUDIENCE ?? import.meta.env.VITE_API_URL;
 const AUTH0_DOMAIN = import.meta.env.VITE_AUTH0_DOMAIN;
 const AUTH0_CLIENTID = import.meta.env.VITE_AUTH0_CLIENT_ID;
 
@@ -20,7 +20,7 @@ createRoot(document.getElementById('root')!).render(
       useRefreshTokens={true}
       cacheLocation='localstorage'
       authorizationParams={{
-        audience: API_URL,
+        audience: AUTH0_AUDIENCE,
         redirect_uri: window.location.origin
       }}
     >
